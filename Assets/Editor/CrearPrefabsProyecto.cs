@@ -1,0 +1,400 @@
+using UnityEditor;
+using UnityEngine;
+using UnityEngine.AI;
+using UnityEngine.ProBuilder;
+
+// Genera (y regenera) los prefabs del proyecto FICCT reutilizando los
+// prefabs de clase de 6 m. Ejecutar desde el menu:
+//   Herramientas > FICCT > Crear prefabs del proyecto
+// o en batch: -executeMethod CrearPrefabsProyecto.CrearTodo
+//
+// Origenes (importante):
+//  - Aula: esquina noroeste a ras de piso. Este = +X, Sur = +Z. Mide 6 x 12 m.
+//  - Puerta_Aula: pivot = bisagra a ras de piso y pegada al lado de la pared
+//    (jamba norte). La hoja se extiende hacia +Z y abre hacia adentro (-X).
+//  - Escalera: base a ras de piso, sube hacia +Z hasta +3 m (un piso).
+public static class CrearPrefabsProyecto
+{
+    const string DirPrefabs = "Assets/Prefabs";
+    const string DirMateriales = "Assets/Materiales";
+
+    static int capaEscenario;
+    static int capaInteractuable;
+
+    static Material matMadera, matPizarra, matMetal, matPantalla, matDerrumbe, matLuzEmergencia, matPersonaHerida;
+    static Material matParedExistente, matSalidaExistente, matPisoExistente;
+
+    [MenuItem("Herramientas/FICCT/Crear prefabs del proyecto")]
+    public static void CrearTodo()
+    {
+        capaEscenario = LayerMask.NameToLayer("Escenario");
+        capaInteractuable = LayerMask.NameToLayer("Interactuable");
+
+        CrearMateriales();
+
+        CrearPizarra();
+        CrearPuertaAula();
+        CrearSilla();
+        CrearEscritorio();
+        CrearPuertaExtintorYVarios();
+        CrearMesaLaboratorio();
+        CrearComputadora();
+        CrearEscalera();
+        CrearExtintor();
+        CrearRutaBloqueada();
+        CrearSenalSalida();
+        CrearLuzEmergencia();
+        CrearPuntoEncuentro();
+        CrearPersonaRescatable();
+        CrearAula();
+        CrearLaboratorio();
+
+        AssetDatabase.SaveAssets();
+        AssetDatabase.Refresh();
+        Debug.Log("PREFABS_CREADOS Proyecto FICCT completo.");
+    }
+
+    // ---------- Materiales ----------
+
+    static void CrearMateriales()
+    {
+        matMadera = MaterialNuevo("Mat_Madera", new Color(0.42f, 0.27f, 0.14f));
+        matPizarra = MaterialNuevo("Mat_Pizarra", new Color(0.07f, 0.17f, 0.13f));
+        matMetal = MaterialNuevo("Mat_Metal", new Color(0.55f, 0.57f, 0.60f));
+        matPantalla = MaterialNuevo("Mat_Pantalla", new Color(0.02f, 0.03f, 0.06f));
+        matDerrumbe = MaterialNuevo("Mat_Derrumbe", new Color(0.38f, 0.35f, 0.31f));
+        matLuzEmergencia = MaterialNuevo("Mat_LuzEmergencia", new Color(0.8f, 0.05f, 0.05f), new Color(1f, 0.05f, 0.05f) * 2f);
+        matPersonaHerida = MaterialNuevo("Mat_PersonaHerida", new Color(1f, 0.42f, 0.10f));
+
+        matParedExistente = AssetDatabase.LoadAssetAtPath<Material>(DirMateriales + "/Mat_Pared.mat");
+        matSalidaExistente = AssetDatabase.LoadAssetAtPath<Material>(DirMateriales + "/Mat_Salida.mat");
+        matPisoExistente = AssetDatabase.LoadAssetAtPath<Material>(DirMateriales + "/Mat_Piso.mat");
+    }
+
+    static Material MaterialNuevo(string nombre, Color color, Color? emision = null)
+    {
+        string ruta = DirMateriales + "/" + nombre + ".mat";
+        var existente = AssetDatabase.LoadAssetAtPath<Material>(ruta);
+        if (existente != null) return existente;
+
+        var mat = new Material(Shader.Find("Universal Render Pipeline/Lit"));
+        mat.name = nombre;
+        mat.SetColor("_BaseColor", color);
+        mat.SetColor("_Color", color);
+        mat.SetFloat("_Smoothness", 0.5f);
+        if (emision.HasValue)
+        {
+            mat.SetColor("_EmissionColor", emision.Value);
+            mat.EnableKeyword("_EMISSION");
+        }
+        AssetDatabase.CreateAsset(mat, ruta);
+        return mat;
+    }
+
+    // ---------- Helpers ----------
+
+    static GameObject Nodo(Transform padre, string nombre, Vector3 pos, Vector3 euler, int capa)
+    {
+        var go = new GameObject(nombre);
+        go.layer = capa;
+        if (padre != null) go.transform.SetParent(padre, false);
+        go.transform.localPosition = pos;
+        go.transform.localEulerAngles = euler;
+        return go;
+    }
+
+    static GameObject Cubo(Transform padre, string nombre, Vector3 pos, Vector3 tamano, Material mat, Vector3 euler = default, bool conCollider = true, int capa = -1)
+    {
+        var go = GameObject.CreatePrimitive(PrimitiveType.Cube);
+        go.name = nombre;
+        go.transform.SetParent(padre, false);
+        go.transform.localPosition = pos;
+        go.transform.localEulerAngles = euler;
+        go.transform.localScale = tamano;
+        var rend = go.GetComponent<Renderer>();
+        if (mat != null) rend.sharedMaterial = mat;
+        if (capa >= 0) go.layer = capa;
+        var col = go.GetComponent<Collider>();
+        if (col != null) col.enabled = conCollider;
+        return go;
+    }
+
+    static GameObject Cilindro(Transform padre, string nombre, Vector3 pos, float radio, float alto, Material mat, Vector3 euler = default, bool conCollider = true, int capa = -1)
+    {
+        var go = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
+        go.name = nombre;
+        go.transform.SetParent(padre, false);
+        go.transform.localPosition = pos;
+        go.transform.localEulerAngles = euler;
+        // El cilindro primitivo mide 1 de diametro x 2 de alto.
+        go.transform.localScale = new Vector3(radio * 2f, alto * 0.5f, radio * 2f);
+        var rend = go.GetComponent<Renderer>();
+        if (mat != null) rend.sharedMaterial = mat;
+        if (capa >= 0) go.layer = capa;
+        var col = go.GetComponent<Collider>();
+        if (col != null) col.enabled = conCollider;
+        return go;
+    }
+
+    static GameObject Instanciar(string rutaPrefab, Transform padre, string nombre, Vector3 pos, float rotY, int capa = -1)
+    {
+        var asset = AssetDatabase.LoadAssetAtPath<GameObject>(rutaPrefab);
+        if (asset == null) { Debug.LogError("Falta prefab: " + rutaPrefab); return null; }
+        var inst = PrefabUtility.InstantiatePrefab(asset, padre) as GameObject;
+        inst.name = nombre;
+        inst.transform.localPosition = pos;
+        inst.transform.localEulerAngles = new Vector3(0f, rotY, 0f);
+        if (capa >= 0)
+            foreach (var t in inst.GetComponentsInChildren<Transform>(true)) t.gameObject.layer = capa;
+        return inst;
+    }
+
+    static void Guardar(GameObject raiz, string nombre)
+    {
+        string ruta = DirPrefabs + "/" + nombre + ".prefab";
+        if (AssetDatabase.LoadAssetAtPath<GameObject>(ruta) != null)
+            AssetDatabase.DeleteAsset(ruta);
+        bool ok;
+        PrefabUtility.SaveAsPrefabAsset(raiz, ruta, out ok);
+        Object.DestroyImmediate(raiz);
+        if (!ok) Debug.LogError("No se pudo guardar " + ruta);
+        else Debug.Log("Prefab creado: " + ruta);
+    }
+
+    static void CapaRecursiva(GameObject raiz, int capa)
+    {
+        foreach (var t in raiz.GetComponentsInChildren<Transform>(true))
+            t.gameObject.layer = capa;
+    }
+
+    // ---------- Prefabs definidos ----------
+
+    // Pizarra de 3,0 x 1,2 m centrada en la pared sur. Origen: pie, centro.
+    // El frente mira hacia +Z; al colocarla en el aula se rota 180°.
+    static void CrearPizarra()
+    {
+        var raiz = Nodo(null, "Pizarra", Vector3.zero, Vector3.zero, capaEscenario);
+        Cubo(raiz.transform, "Marco", new Vector3(0f, 1.5f, -0.01f), new Vector3(3.2f, 1.4f, 0.04f), matMadera);
+        Cubo(raiz.transform, "Tablero", new Vector3(0f, 1.5f, 0.025f), new Vector3(3.0f, 1.2f, 0.05f), matPizarra, conCollider: false);
+        Cubo(raiz.transform, "Bandeja", new Vector3(0f, 0.87f, 0.06f), new Vector3(3.0f, 0.04f, 0.12f), matMetal, conCollider: false);
+        Guardar(raiz, "Pizarra");
+    }
+
+    // Hoja de madera 1,0 x 2,1 m. Pivot = bisagra pegada al lado de la pared.
+    static void CrearPuertaAula()
+    {
+        var raiz = Nodo(null, "Puerta_Aula", Vector3.zero, Vector3.zero, capaInteractuable);
+        raiz.AddComponent<PuertaAbrible>();
+
+        // Hoja: se extiende hacia +Z desde la bisagra.
+        Cubo(raiz.transform, "Hoja", new Vector3(0f, 1.05f, 0.5f), new Vector3(0.05f, 2.1f, 1.0f), matMadera, capa: capaInteractuable);
+        // Bisagra metalica en el borde de la pared.
+        Cilindro(raiz.transform, "Bisagra", new Vector3(0f, 1.05f, 0f), 0.03f, 2.1f, matMetal, conCollider: false, capa: capaInteractuable);
+        // Manija del lado interior (-X).
+        Cubo(raiz.transform, "Manija", new Vector3(-0.07f, 1.05f, 0.9f), new Vector3(0.1f, 0.04f, 0.04f), matMetal, conCollider: false, capa: capaInteractuable);
+
+        Guardar(raiz, "Puerta_Aula");
+    }
+
+    static void CrearSilla()
+    {
+        var raiz = Nodo(null, "Silla", Vector3.zero, Vector3.zero, capaEscenario);
+        Cubo(raiz.transform, "Asiento", new Vector3(0f, 0.45f, 0f), new Vector3(0.45f, 0.05f, 0.45f), matMadera);
+        Cubo(raiz.transform, "Respaldo", new Vector3(0f, 0.78f, -0.21f), new Vector3(0.45f, 0.5f, 0.05f), matMadera);
+        foreach (var sx in new[] { -0.19f, 0.19f })
+            foreach (var sz in new[] { -0.19f, 0.19f })
+                Cilindro(raiz.transform, "Pata", new Vector3(sx, 0.22f, sz), 0.02f, 0.45f, matMetal, conCollider: false);
+        Guardar(raiz, "Silla");
+    }
+
+    static void CrearEscritorio()
+    {
+        var raiz = Nodo(null, "Escritorio", Vector3.zero, Vector3.zero, capaEscenario);
+        Cubo(raiz.transform, "Tablero", new Vector3(0f, 0.74f, 0f), new Vector3(0.7f, 0.04f, 0.5f), matMadera);
+        Cubo(raiz.transform, "LateralIzq", new Vector3(-0.32f, 0.36f, 0f), new Vector3(0.04f, 0.72f, 0.46f), matMadera);
+        Cubo(raiz.transform, "LateralDer", new Vector3(0.32f, 0.36f, 0f), new Vector3(0.04f, 0.72f, 0.46f), matMadera);
+        Guardar(raiz, "Escritorio");
+    }
+
+    // Sin contenido propio: marcador de orden; los prefabs reales siguen abajo.
+    static void CrearPuertaExtintorYVarios() { }
+
+    static void CrearMesaLaboratorio()
+    {
+        var raiz = Nodo(null, "Mesa_Laboratorio", Vector3.zero, Vector3.zero, capaEscenario);
+        Cubo(raiz.transform, "Tablero", new Vector3(0f, 0.9f, 0f), new Vector3(1.8f, 0.06f, 0.8f), matMetal);
+        foreach (var sx in new[] { -0.8f, 0.8f })
+            foreach (var sz in new[] { -0.32f, 0.32f })
+                Cubo(raiz.transform, "Pata", new Vector3(sx, 0.44f, sz), new Vector3(0.07f, 0.88f, 0.07f), matMetal, conCollider: false);
+        Guardar(raiz, "Mesa_Laboratorio");
+    }
+
+    // Origen: superficie del escritorio/mesa (y=0 sobre el tablero).
+    static void CrearComputadora()
+    {
+        var raiz = Nodo(null, "Computadora", Vector3.zero, Vector3.zero, capaEscenario);
+        Cubo(raiz.transform, "Teclado", new Vector3(0f, 0.015f, 0.16f), new Vector3(0.45f, 0.03f, 0.16f), matPantalla, conCollider: false);
+        Cubo(raiz.transform, "BaseMonitor", new Vector3(0f, 0.02f, -0.1f), new Vector3(0.24f, 0.04f, 0.18f), matPantalla, conCollider: false);
+        Cubo(raiz.transform, "Soporte", new Vector3(0f, 0.16f, -0.14f), new Vector3(0.07f, 0.28f, 0.05f), matPantalla, conCollider: false);
+        Cubo(raiz.transform, "Monitor", new Vector3(0f, 0.42f, -0.15f), new Vector3(0.56f, 0.36f, 0.04f), matPantalla, new Vector3(-8f, 0f, 0f), conCollider: false);
+        Guardar(raiz, "Computadora");
+    }
+
+    // Escalera de un piso (3 m): 12 pasos ProBuilder de 0,25 m de contrahuella.
+    static void CrearEscalera()
+    {
+        var raiz = Nodo(null, "Escalera", Vector3.zero, Vector3.zero, capaEscenario);
+        const int pasos = 12;
+        const float contrahuella = 0.25f;
+        const float huella = 0.28f;
+        const float ancho = 1.8f;
+
+        for (int i = 0; i < pasos; i++)
+        {
+            float alto = contrahuella * (i + 1);
+            var pb = ShapeGenerator.GenerateCube(PivotLocation.Center, new Vector3(ancho, alto, huella));
+            pb.gameObject.name = "Paso_" + (i + 1);
+            var t = pb.gameObject.transform;
+            t.SetParent(raiz.transform, false);
+            t.localPosition = new Vector3(0f, alto / 2f, huella * (i + 0.5f));
+            t.localEulerAngles = Vector3.zero;
+            t.localScale = Vector3.one;
+            if (matParedExistente != null) pb.GetComponent<MeshRenderer>().sharedMaterial = matParedExistente;
+            pb.ToMesh();
+            var col = pb.gameObject.AddComponent<MeshCollider>();
+            var meshGenerado = pb.GetComponent<MeshFilter>() != null ? pb.GetComponent<MeshFilter>().sharedMesh : null;
+            if (meshGenerado != null) col.sharedMesh = meshGenerado;
+            pb.gameObject.layer = capaEscenario;
+        }
+
+        // Pasamanos inclinados a ambos lados.
+        float angulo = Mathf.Atan2(3f, pasos * huella) * Mathf.Rad2Deg;
+        float largo = Mathf.Sqrt(9f + Mathf.Pow(pasos * huella, 2)) + 0.4f;
+        foreach (var sx in new[] { -0.85f, 0.85f })
+        {
+            Cilindro(raiz.transform, "Pasamanos", new Vector3(sx, 2.4f, pasos * huella / 2f), 0.03f, largo, matMetal, new Vector3(90f - angulo, 0f, 0f), conCollider: false);
+            Cilindro(raiz.transform, "PosteBajo", new Vector3(sx, 0.45f, 0.12f), 0.025f, 0.9f, matMetal, conCollider: false);
+            Cilindro(raiz.transform, "PosteAlto", new Vector3(sx, 3.45f, pasos * huella - 0.12f), 0.025f, 0.9f, matMetal, conCollider: false);
+        }
+        Guardar(raiz, "Escalera");
+    }
+
+    // Aula 6 x 12 m (1 x 2 tiles) con puerta en la pared este, cerca de la
+    // esquina noreste, y pizarra centrada en la pared sur.
+    static void CrearAula()
+    {
+        var raiz = Nodo(null, "Aula", Vector3.zero, Vector3.zero, capaEscenario);
+
+        Instanciar(DirPrefabs + "/Piso_6x6.prefab", raiz.transform, "Piso_Norte", new Vector3(3f, -0.1f, 3f), 0f);
+        Instanciar(DirPrefabs + "/Piso_6x6.prefab", raiz.transform, "Piso_Sur", new Vector3(3f, -0.1f, 9f), 0f);
+
+        Instanciar(DirPrefabs + "/Pared_6m.prefab", raiz.transform, "Pared_Norte", new Vector3(3f, 1.5f, 0f), 0f);
+        Instanciar(DirPrefabs + "/Pared_6m.prefab", raiz.transform, "Pared_Sur", new Vector3(3f, 1.5f, 12f), 0f);
+        Instanciar(DirPrefabs + "/Pared_6m.prefab", raiz.transform, "Pared_Oeste_1", new Vector3(0f, 1.5f, 3f), 90f);
+        Instanciar(DirPrefabs + "/Pared_6m.prefab", raiz.transform, "Pared_Oeste_2", new Vector3(0f, 1.5f, 9f), 90f);
+        Instanciar(DirPrefabs + "/Pared_6m.prefab", raiz.transform, "Pared_Este_Sur", new Vector3(6f, 1.5f, 9f), 90f);
+        Instanciar(DirPrefabs + "/Pared_Puerta_6m.prefab", raiz.transform, "Pared_Este_Puerta", new Vector3(6f, 1.5f, 3f), 90f);
+
+        // Hueco de la puerta: z 2,5..3,5. Bisagra en la jamba norte (lado pared).
+        Instanciar(DirPrefabs + "/Puerta_Aula.prefab", raiz.transform, "Puerta_Aula", new Vector3(6f, 0f, 2.5f), 0f);
+        // Pizarra centrada en la pared sur, mirando hacia el interior.
+        Instanciar(DirPrefabs + "/Pizarra.prefab", raiz.transform, "Pizarra", new Vector3(3f, 0f, 11.88f), 180f);
+
+        Guardar(raiz, "Aula");
+    }
+
+    static void CrearLaboratorio()
+    {
+        var raiz = Nodo(null, "Laboratorio", Vector3.zero, Vector3.zero, capaEscenario);
+        Instanciar(DirPrefabs + "/Aula.prefab", raiz.transform, "Aula", Vector3.zero, 0f);
+
+        foreach (var z in new[] { 3.5f, 8.5f })
+        {
+            Instanciar(DirPrefabs + "/Mesa_Laboratorio.prefab", raiz.transform, "Mesa_Laboratorio", new Vector3(1.6f, 0f, z), 90f);
+            Instanciar(DirPrefabs + "/Computadora.prefab", raiz.transform, "Computadora", new Vector3(1.6f, 0.94f, z - 0.3f), 90f);
+            Instanciar(DirPrefabs + "/Computadora.prefab", raiz.transform, "Computadora", new Vector3(1.6f, 0.94f, z + 0.3f), 90f);
+            Instanciar(DirPrefabs + "/Silla.prefab", raiz.transform, "Silla", new Vector3(2.45f, 0f, z - 0.3f), -90f);
+            Instanciar(DirPrefabs + "/Silla.prefab", raiz.transform, "Silla", new Vector3(2.45f, 0f, z + 0.3f), -90f);
+        }
+
+        Guardar(raiz, "Laboratorio");
+    }
+
+    // ---------- Prefabs extra para el proyecto ----------
+
+    static void CrearExtintor()
+    {
+        var raiz = Nodo(null, "Extintor", Vector3.zero, Vector3.zero, capaInteractuable);
+        var cuerpo = Cilindro(raiz.transform, "Cuerpo", new Vector3(0f, 0.28f, 0f), 0.09f, 0.45f, matLuzEmergencia, capa: capaInteractuable);
+        cuerpo.GetComponent<Collider>().isTrigger = true;
+        Cilindro(raiz.transform, "Cuello", new Vector3(0f, 0.54f, 0f), 0.035f, 0.09f, matMetal, conCollider: false, capa: capaInteractuable);
+        Cubo(raiz.transform, "Manija", new Vector3(0f, 0.6f, 0f), new Vector3(0.18f, 0.03f, 0.05f), matMetal, conCollider: false, capa: capaInteractuable);
+        Cilindro(raiz.transform, "Manguera", new Vector3(0.12f, 0.38f, 0f), 0.018f, 0.34f, matPantalla, new Vector3(0f, 0f, 18f), conCollider: false, capa: capaInteractuable);
+        Cubo(raiz.transform, "Boquilla", new Vector3(0.17f, 0.2f, 0f), new Vector3(0.05f, 0.14f, 0.05f), matPantalla, new Vector3(0f, 0f, 18f), conCollider: false, capa: capaInteractuable);
+        Guardar(raiz, "Extintor");
+    }
+
+    static void CrearRutaBloqueada()
+    {
+        var raiz = Nodo(null, "RutaBloqueada", Vector3.zero, Vector3.zero, capaEscenario);
+        Cubo(raiz.transform, "Escombro1", new Vector3(-0.7f, 0.4f, 0f), new Vector3(1.3f, 0.8f, 1.1f), matDerrumbe, new Vector3(0f, 20f, 6f));
+        Cubo(raiz.transform, "Escombro2", new Vector3(0.6f, 0.3f, 0.25f), new Vector3(1.0f, 0.6f, 0.9f), matDerrumbe, new Vector3(0f, -35f, -8f));
+        Cubo(raiz.transform, "Losa", new Vector3(0.1f, 0.95f, -0.15f), new Vector3(1.9f, 0.14f, 1.2f), matDerrumbe, new Vector3(-24f, 10f, 4f));
+        Cubo(raiz.transform, "Viga", new Vector3(-0.2f, 0.18f, 0.55f), new Vector3(2.2f, 0.22f, 0.25f), matMadera, new Vector3(0f, 48f, 0f));
+
+        var obstaculo = raiz.AddComponent<NavMeshObstacle>();
+        obstaculo.shape = NavMeshObstacleShape.Box;
+        obstaculo.center = new Vector3(0f, 0.8f, 0f);
+        obstaculo.size = new Vector3(2.6f, 1.6f, 1.4f);
+        obstaculo.carving = true;
+        obstaculo.carveOnlyStationary = false;
+        obstaculo.enabled = false;
+
+        Guardar(raiz, "RutaBloqueada");
+    }
+
+    static void CrearSenalSalida()
+    {
+        var raiz = Nodo(null, "SenalSalida", Vector3.zero, Vector3.zero, capaEscenario);
+        Cubo(raiz.transform, "Caja", new Vector3(0f, 0f, -0.012f), new Vector3(1.3f, 0.5f, 0.04f), matMetal, conCollider: false);
+        Cubo(raiz.transform, "Panel", new Vector3(0f, 0f, 0.015f), new Vector3(1.2f, 0.4f, 0.05f), matSalidaExistente, conCollider: false);
+        Guardar(raiz, "SenalSalida");
+    }
+
+    static void CrearLuzEmergencia()
+    {
+        var raiz = Nodo(null, "LuzEmergencia", Vector3.zero, Vector3.zero, capaEscenario);
+        Cubo(raiz.transform, "Caja", Vector3.zero, new Vector3(0.32f, 0.13f, 0.2f), matMetal, conCollider: false);
+        Cubo(raiz.transform, "Lente", new Vector3(0f, 0f, 0.105f), new Vector3(0.27f, 0.09f, 0.02f), matLuzEmergencia, conCollider: false);
+
+        var luzGo = Nodo(raiz.transform, "Luz", new Vector3(0f, 0f, 0.15f), Vector3.zero, capaEscenario);
+        var luz = luzGo.AddComponent<Light>();
+        luz.type = LightType.Point;
+        luz.color = new Color(1f, 0.12f, 0.1f);
+        luz.range = 7f;
+        luz.intensity = 2.5f;
+        luz.enabled = false;
+
+        Guardar(raiz, "LuzEmergencia");
+    }
+
+    static void CrearPuntoEncuentro()
+    {
+        var raiz = Nodo(null, "PuntoEncuentro", Vector3.zero, Vector3.zero, capaEscenario);
+        Cilindro(raiz.transform, "DiscoExterior", new Vector3(0f, 0.02f, 0f), 1.1f, 0.04f, matSalidaExistente, conCollider: false);
+        Cilindro(raiz.transform, "DiscoInterior", new Vector3(0f, 0.045f, 0f), 0.65f, 0.05f, matParedExistente, conCollider: false);
+        Guardar(raiz, "PuntoEncuentro");
+    }
+
+    static void CrearPersonaRescatable()
+    {
+        var asset = AssetDatabase.LoadAssetAtPath<GameObject>(DirPrefabs + "/Persona.prefab");
+        if (asset == null) { Debug.LogError("Falta Persona.prefab"); return; }
+        var inst = PrefabUtility.InstantiatePrefab(asset) as GameObject;
+        inst.name = "Persona_Rescatable";
+        inst.transform.localPosition = Vector3.zero;
+        foreach (var rend in inst.GetComponentsInChildren<Renderer>(true))
+            rend.sharedMaterial = matPersonaHerida;
+        Guardar(inst, "Persona_Rescatable");
+    }
+}
