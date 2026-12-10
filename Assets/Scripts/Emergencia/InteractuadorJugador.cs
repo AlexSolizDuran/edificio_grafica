@@ -7,7 +7,7 @@ using UnityEngine.InputSystem;
 public class InteractuadorJugador : MonoBehaviour
 {
     [SerializeField] Transform camara;
-    [SerializeField] float distanciaInteractuar = 3f;
+    [SerializeField] float distanciaInteractuar = 5.5f;
     [SerializeField] TMP_Text textoPrompt;
 
     IInteractuable interactuableActual;
