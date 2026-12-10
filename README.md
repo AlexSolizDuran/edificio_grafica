@@ -82,7 +82,9 @@ interior del aula.
 - El **Aula Grande del P4** se redujo de 60 a **10 sillas**, pegadas a las paredes
   exteriores, para dejar el resto del salón libre.
 - Los fuegos de las aulas se ubican junto a muros/esquinas, no en los pasillos, para no
-  bloquear la evacuación.
+  bloquear la evacuación. El del laboratorio de cómputo del P4 se enciende **al sonar la
+  alarma (0 s)**, en el rincón junto a la puerta del aula, así que se ve y se puede apagar
+  nada más entrar (con el extintor del pasillo del P4).
 - En cada piso hay **4 personas patrullando dentro de dos aulas comunes** (aula este y
   aula oeste) y **2 personas en el Aula Grande**; se les ve antes de la alarma y salen al
   sonar. El diseño permite circular a personas con movilidad reducida, sillas de ruedas,
@@ -112,7 +114,7 @@ interior del aula.
 | Extintor recogible con `E`, raycast y partículas | `ExtintorRecogible`, `ExtintorJugador`; prefab `Assets/Prefabs/Extintor.prefab` |
 | Fuegos pequeños apagables y grandes no | `Fuego.RecibirChorro()` comprueba `TamanioFuego`; 4 pequeños y 2 grandes |
 | Duración ~8 s y recarga con `R` | `ExtintorJugador.capacidadMaxima = 8`, recarga con `R` |
-| Propagación del fuego y humo con temporizadores/corrutinas | `GestorEmergencia.SecuenciaPropagacion()` (igniciones a 0/5/20/35/50/65 s) y `HumoAmbiente` |
+| Propagación del fuego y humo con temporizadores/corrutinas | `GestorEmergencia.SecuenciaPropagacion()` (igniciones a 0/5/20/35/50/65 s; el fuego del P4 va a los 0 s, al sonar la alarma) y `HumoAmbiente` |
 | Humo daña más de pie que agachado | `SaludJugador`: `danoHumoDePie = 6`, `danoHumoAgachado = 2`; solo dentro del edificio |
 | Ruta bloqueada con `NavMeshObstacle` + carve y recálculo | `RutaBloqueada` en `(27, -3, 13)` activada a los 90 s; `GestorEmergencia.ActivarBloqueo()` espera el carve y llama `PersonaEvacuando.RefrescarDestino()` |
 | Señalización Shader Graph por estado | 10 `SenalSalida` con `SenalSalidaEstado` (`_Estado`: normal, emergencia, bloqueada); `Assets/Shaders` |

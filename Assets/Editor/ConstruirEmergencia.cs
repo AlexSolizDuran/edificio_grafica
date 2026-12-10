@@ -96,14 +96,21 @@ public static class ConstruirEmergencia
         var raizEmergencia = Raiz(emergencia.transform, "LucesEmergencia");
 
         // ---------- FUEGOS ----------
+        // OJO: el orden de esta lista manda en la propagación (ver igniciones
+        // más abajo): SecuenciaPropagacion espera en orden, así que los
+        // tiempos deben ir en orden ascendente. El fuego del P4 va primero
+        // (0 s): se enciende al sonar la alarma y está en el rincón junto a
+        // la puerta del aula de cómputo (puerta en z=7.9), donde se ve nada
+        // más entrar y no tapa escritorios ni el pasillo central. Antes
+        // estaba en el rincón opuesto (z=-0.2), tapado por los escritorios.
         var fuegos = new List<GameObject>
         {
+            CrearFuego(raizFuegos.transform, "Fuego_P4_AulaComputo", new Vector3(33.5f, Y_P4, 7.5f),  TamanioFuego.Pequeno, 1.7f),
             CrearFuego(raizFuegos.transform, "Fuego_P2_Oficina_Mision", new Vector3(31.5f, Y_P2, -27.0f), TamanioFuego.Pequeno, 1.5f),
             CrearFuego(raizFuegos.transform, "Fuego_P2_AulaOeste",   new Vector3(20.7f, Y_P2, -1.4f),  TamanioFuego.Grande, 2.1f),
             CrearFuego(raizFuegos.transform, "Fuego_PB_Escalera",    new Vector3(25.7f, Y_PB, -20.8f), TamanioFuego.Pequeno, 1.4f),
             CrearFuego(raizFuegos.transform, "Fuego_P1_Oficina",     new Vector3(22.5f, Y_P1, -27.0f), TamanioFuego.Pequeno, 1.6f),
             CrearFuego(raizFuegos.transform, "Fuego_P3_AulaEste",    new Vector3(33.4f, Y_P3, -18.4f), TamanioFuego.Grande, 2.1f),
-            CrearFuego(raizFuegos.transform, "Fuego_P4_AulaComputo", new Vector3(33.5f, Y_P4, -0.2f),  TamanioFuego.Pequeno, 1.7f),
         };
 
         // ---------- EXTINTORES ----------
@@ -201,6 +208,9 @@ public static class ConstruirEmergencia
         var soGestor = new SerializedObject(gestor);
         soGestor.FindProperty("rutaBloqueada").objectReferenceValue = ruta;
 
+        // Segundos tras la alarma, en el mismo orden que la lista de fuegos:
+        // P4_Cómputo 0 (al sonar la alarma), P2_Oficina 5, P2_AulaOeste 20,
+        // PB_Escalera 35, P1_Oficina 50, P3_AulaEste 65.
         var igniciones = new[] { 0f, 5f, 20f, 35f, 50f, 65f };
         var prop = soGestor.FindProperty("propagacion");
         prop.arraySize = fuegos.Count;
