@@ -15,6 +15,8 @@ using UnityEngine.ProBuilder;
 //  - Puerta_Aula: pivot = bisagra a ras de piso y pegada al lado de la pared
 //    (jamba norte). La hoja se extiende hacia +Z y abre hacia adentro (-X).
 //  - Escalera: base a ras de piso, sube hacia +Z hasta +3 m (un piso).
+//    12 peldaños de losa IDENTICOS de 1,8 x 0,10 x 0,22 m (huella corta),
+//    apoyados en dos zancas inclinadas. Recorrido total 2,64 m.
 //  - Oficina: 5 x 5 m como el Aula (origen noroeste, este = +X). Puerta
 //    NORMAL en el plano de la pared este, en su extremo sur (sin nicho).
 //    Una ventana centrada en la pared oeste.
@@ -71,6 +73,20 @@ public static class CrearPrefabsProyecto
         AssetDatabase.SaveAssets();
         AssetDatabase.Refresh();
         Debug.Log("PREFABS_CREADOS Proyecto FICCT completo.");
+    }
+
+    // Regenera SOLO la escalera (para no tocar el resto de prefabs ya
+    // colocados en las escenas). Batch:
+    // -executeMethod CrearPrefabsProyecto.CrearSoloEscalera
+    public static void CrearSoloEscalera()
+    {
+        capaEscenario = LayerMask.NameToLayer("Escenario");
+        capaInteractuable = LayerMask.NameToLayer("Interactuable");
+        CrearMateriales();
+        CrearEscalera();
+        AssetDatabase.SaveAssets();
+        AssetDatabase.Refresh();
+        Debug.Log("PREFABS_CREADOS Escalera regenerada.");
     }
 
     // ---------- Materiales ----------
@@ -328,41 +344,61 @@ public static class CrearPrefabsProyecto
         Guardar(raiz, "Computadora");
     }
 
-    // Escalera de un piso (3 m): 12 pasos ProBuilder de 0,25 m de contrahuella.
+    // Escalera de un piso (3 m): 12 PELDAÑOS DE LOSA IDENTICOS y mas cortos
+    // que antes (huella 0,22 m en vez de 0,28 m; recorrido total 2,64 m).
+    // Cada peldaño mide exactamente lo mismo: 1,8 de ancho x 0,10 de grosor
+    // x 0,22 de huella. Suben 0,25 m por paso (contrahuella) apoyados en dos
+    // zancas inclinadas bajo sus extremos. Contrahuella abierta (sin riser).
     static void CrearEscalera()
     {
         var raiz = Nodo(null, "Escalera", Vector3.zero, Vector3.zero, capaEscenario);
         const int pasos = 12;
         const float contrahuella = 0.25f;
-        const float huella = 0.28f;
+        const float huella = 0.22f;
         const float ancho = 1.8f;
+        const float grosor = 0.10f;
+        float run = pasos * huella; // 2,64 m de recorrido
 
+        // Peldaños: todas las losas del mismo tamaño, solo cambia su altura
+        // y su posicion a lo largo del recorrido.
         for (int i = 0; i < pasos; i++)
         {
-            float alto = contrahuella * (i + 1);
-            var pb = ShapeGenerator.GenerateCube(PivotLocation.Center, new Vector3(ancho, alto, huella));
-            pb.gameObject.name = "Paso_" + (i + 1);
-            var t = pb.gameObject.transform;
-            t.SetParent(raiz.transform, false);
-            t.localPosition = new Vector3(0f, alto / 2f, huella * (i + 0.5f));
-            t.localEulerAngles = Vector3.zero;
-            t.localScale = Vector3.one;
-            if (matParedExistente != null) pb.GetComponent<MeshRenderer>().sharedMaterial = matParedExistente;
-            pb.ToMesh();
-            var col = pb.gameObject.AddComponent<MeshCollider>();
-            var meshGenerado = pb.GetComponent<MeshFilter>() != null ? pb.GetComponent<MeshFilter>().sharedMesh : null;
-            if (meshGenerado != null) col.sharedMesh = meshGenerado;
-            pb.gameObject.layer = capaEscenario;
+            Cubo(raiz.transform, "Paso_" + (i + 1),
+                new Vector3(0f, contrahuella * (i + 1) - grosor * 0.5f, huella * (i + 0.5f)),
+                new Vector3(ancho, grosor, huella), matParedExistente);
+        }
+
+        // Zancas inclinadas bajo los extremos de los peldaños. Su cara
+        // superior sigue la linea que une los centros inferiores de las
+        // losas; el centro se desplaza media altura de zanca hacia abajo
+        // (perpendicular a la pendiente) y un poco hacia arriba en la
+        // pendiente para que el extremo bajo no se entierre en el piso.
+        float angulo = Mathf.Atan2(3f, run) * Mathf.Rad2Deg;
+        float angRad = angulo * Mathf.Deg2Rad;
+        float zPrimero = huella * 0.5f;
+        float yPrimero = contrahuella - grosor;
+        float zUltimo = huella * (pasos - 0.5f);
+        float yUltimo = 3f - grosor;
+        float medioZ = (zPrimero + zUltimo) * 0.5f;
+        float medioY = (yPrimero + yUltimo) * 0.5f;
+        float distCentros = Mathf.Sqrt(Mathf.Pow(zUltimo - zPrimero, 2) + Mathf.Pow(yUltimo - yPrimero, 2));
+        const float altoZanca = 0.32f;
+        float cz = medioZ + Mathf.Sin(angRad) * altoZanca * 0.5f + Mathf.Cos(angRad) * 0.15f;
+        float cy = medioY - Mathf.Cos(angRad) * altoZanca * 0.5f + Mathf.Sin(angRad) * 0.15f;
+        foreach (var sx in new[] { -0.8f, 0.8f })
+        {
+            Cubo(raiz.transform, sx < 0f ? "Zanca_Oeste" : "Zanca_Este",
+                new Vector3(sx, cy, cz), new Vector3(0.08f, altoZanca, distCentros + 0.2f),
+                matParedExistente, new Vector3(-angulo, 0f, 0f));
         }
 
         // Pasamanos inclinados a ambos lados.
-        float angulo = Mathf.Atan2(3f, pasos * huella) * Mathf.Rad2Deg;
-        float largo = Mathf.Sqrt(9f + Mathf.Pow(pasos * huella, 2)) + 0.4f;
+        float largo = Mathf.Sqrt(9f + Mathf.Pow(run, 2)) + 0.4f;
         foreach (var sx in new[] { -0.85f, 0.85f })
         {
-            Cilindro(raiz.transform, "Pasamanos", new Vector3(sx, 2.4f, pasos * huella / 2f), 0.03f, largo, matMetal, new Vector3(90f - angulo, 0f, 0f), conCollider: false);
+            Cilindro(raiz.transform, "Pasamanos", new Vector3(sx, 2.4f, run / 2f), 0.03f, largo, matMetal, new Vector3(90f - angulo, 0f, 0f), conCollider: false);
             Cilindro(raiz.transform, "PosteBajo", new Vector3(sx, 0.45f, 0.12f), 0.025f, 0.9f, matMetal, conCollider: false);
-            Cilindro(raiz.transform, "PosteAlto", new Vector3(sx, 3.45f, pasos * huella - 0.12f), 0.025f, 0.9f, matMetal, conCollider: false);
+            Cilindro(raiz.transform, "PosteAlto", new Vector3(sx, 3.45f, run - 0.12f), 0.025f, 0.9f, matMetal, conCollider: false);
         }
         Guardar(raiz, "Escalera");
     }
