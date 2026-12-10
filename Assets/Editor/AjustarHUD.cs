@@ -85,6 +85,12 @@ public static class AjustarHUD
         Fuente(objetivosTmp, 25f);
         objetivosTmp.alignment = TextAlignmentOptions.TopRight;
 
+        // ---------- Prompt de interacción ("E: ...", letra grande) ----------
+        var prompt = hud.Find("TextoPrompt");
+        Fijar(prompt.GetComponent<RectTransform>(), new Vector2(0.5f, 0f), new Vector2(0.5f, 0.5f),
+              new Vector2(0f, 100f), new Vector2(1000f, 60f));
+        Fuente(prompt.GetComponent<TMP_Text>(), 34f);
+
         // ---------- Panel de fin de partida (más grande, letras mayores) ----------
         var panel = hud.Find("PanelResultados");
         panel.GetComponent<RectTransform>().sizeDelta = new Vector2(720f, 520f);
@@ -110,7 +116,7 @@ public static class AjustarHUD
         EditorSceneManager.MarkSceneDirty(escena);
         bool ok = EditorSceneManager.SaveScene(escena);
         AssetDatabase.SaveAssets();
-        Debug.Log($"AJUSTAR_HUD {(ok ? "PASS" : "FAIL")} barra=420x40 contador=30 objetivos=25 panel=720x520 titulo=50 lineas=30 detalle=25");
+        Debug.Log($"AJUSTAR_HUD {(ok ? "PASS" : "FAIL")} barra=420x40 contador=30 objetivos=25 prompt=34 panel=720x520 titulo=50 lineas=30 detalle=25");
         EditorApplication.Exit(ok ? 0 : 1);
     }
 
@@ -160,6 +166,8 @@ public static class AjustarHUD
         Comprobar(F("Detalle") >= 24f, $"detalle={F("Detalle")}");
         Comprobar(panel.Find("BotonReiniciar/Texto").GetComponent<TMP_Text>().fontSize >= 26f,
                   $"boton={panel.Find("BotonReiniciar/Texto").GetComponent<TMP_Text>().fontSize}");
+        var promptTmp = hud.Find("TextoPrompt").GetComponent<TMP_Text>();
+        Comprobar(promptTmp.fontSize >= 30f, $"prompt={promptTmp.fontSize}");
 
         Debug.Log("VERIFICAR_HUD " + (ok ? "PASS" : "FAIL") + " " + d);
         EditorApplication.Exit(ok ? 0 : 1);

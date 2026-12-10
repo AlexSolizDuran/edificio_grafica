@@ -14,6 +14,7 @@ public class ControladorPrimeraPersona : MonoBehaviour
     [Header("Velocidades (m/s)")]
     [SerializeField] float velocidadCaminar = 3.2f;
     [SerializeField] float velocidadCorrer = 5.4f;
+    [SerializeField] float velocidadSalto = 6f;
     [SerializeField] float gravedad = -20f;
 
     [Header("Mirada")]
@@ -112,6 +113,10 @@ public class ControladorPrimeraPersona : MonoBehaviour
         // Convierte la tecla pulsada en una dirección según hacia dónde mira el jugador.
         Vector3 direccion = transform.right * entrada.x + transform.forward * entrada.y;
         Vector3 movimiento = direccion * velocidad;
+
+        // Salto con espacio, solo impulsando desde el suelo.
+        if (controlador.isGrounded && Keyboard.current != null && Keyboard.current.spaceKey.wasPressedThisFrame)
+            velocidadVertical = velocidadSalto;
 
         // La gravedad acumula velocidad hacia abajo mientras el jugador no toca el suelo.
         if (controlador.isGrounded && velocidadVertical < 0f)

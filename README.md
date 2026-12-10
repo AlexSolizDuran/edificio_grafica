@@ -19,6 +19,7 @@ el humo se lo impidan.
 | Mirar | Ratón |
 | Correr | `Shift` |
 | Agacharse (recibe menos daño de humo) | Mantener `C` |
+| Saltar | `Espacio` |
 | Interactuar (recoger extintor, abrir puertas, ayudar heridos, guiar desorientados) | `E` |
 | Usar extintor | Clic izquierdo |
 | Recargar extintor | `R` |
