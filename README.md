@@ -115,7 +115,7 @@ interior del aula.
 | Fuegos pequeños apagables y grandes no | `Fuego.RecibirChorro()` comprueba `TamanioFuego`; 4 pequeños y 2 grandes |
 | Duración ~8 s y recarga con `R` | `ExtintorJugador.capacidadMaxima = 8`, recarga con `R` |
 | Propagación del fuego y humo con temporizadores/corrutinas | `GestorEmergencia.SecuenciaPropagacion()` (igniciones a 0/5/20/35/50/65 s; el fuego del P4 va a los 0 s, al sonar la alarma) y `HumoAmbiente` |
-| Humo daña más de pie que agachado | `SaludJugador`: `danoHumoDePie = 6`, `danoHumoAgachado = 2`; solo dentro del edificio |
+| Humo daña más de pie que agachado | `SaludJugador`: `danoHumoDePie = 2`, `danoHumoAgachado = 0.35` (quemadura al tocar fuego: 8/s durante 1 s); solo dentro del edificio |
 | Ruta bloqueada con `NavMeshObstacle` + carve y recálculo | `RutaBloqueada` en `(27, -3, 13)` activada a los 90 s; `GestorEmergencia.ActivarBloqueo()` espera el carve y llama `PersonaEvacuando.RefrescarDestino()` |
 | Señalización Shader Graph por estado | 10 `SenalSalida` con `SenalSalidaEstado` (`_Estado`: normal, emergencia, bloqueada); `Assets/Shaders` |
 | Luces normales se cortan y quedan las de emergencia | `LucesAlarma.Activar()`: apaga 21 luces normales, enciende 15 de emergencia, baja el sol y activa 2 balizas rojas |

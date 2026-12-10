@@ -11,12 +11,12 @@ public class SaludJugador : MonoBehaviour
 {
     [Header("Vida")]
     [SerializeField] float vidaMaxima = 100f;
-    [SerializeField] float danoPorSegundo = 20f;
-    [SerializeField] float segundosEnLlamas = 2f;
+    [SerializeField] float danoPorSegundo = 8f;
+    [SerializeField] float segundosEnLlamas = 1f;
 
     [Header("Daño por humo")]
-    [SerializeField] float danoHumoDePie = 3.5f;
-    [SerializeField] float danoHumoAgachado = 0.5f;
+    [SerializeField] float danoHumoDePie = 2f;
+    [SerializeField] float danoHumoAgachado = 0.35f;
     [Tooltip("El humo solo daña dentro del edificio; en el patio ya se está a salvo.")]
     [SerializeField] Bounds zonaHumo = new Bounds(new Vector3(27f, 4.5f, -6.25f), new Vector3(15f, 16f, 57f));
 

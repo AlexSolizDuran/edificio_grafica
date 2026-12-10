@@ -188,11 +188,11 @@ public static class ConstruirPersonas
 
         // Heridos rescatables.
         personas.Add(CrearPersona(raiz, "Assets/Prefabs/Persona_Rescatable.prefab", "Herido_P1_Bano",
-            new Vector3(23.4f, Y_P1, 20.0f), Pt, null, 1.5f, 0f));
+            new Vector3(23.4f, Y_P1, 20.0f), Pt, null, 2.3f, 0f));
         personas.Add(CrearPersona(raiz, "Assets/Prefabs/Persona_Rescatable.prefab", "Herido_P2_Oficina",
-            new Vector3(30.2f, Y_P2, -26.6f), Pt, null, 1.6f, 0f));
+            new Vector3(30.2f, Y_P2, -26.6f), Pt, null, 2.3f, 0f));
         personas.Add(CrearPersona(raiz, "Assets/Prefabs/Persona_Rescatable.prefab", "Herido_P4_AulaGrande",
-            new Vector3(22.2f, Y_P4, -27.5f), Pt, null, 1.4f, 0f));
+            new Vector3(22.2f, Y_P4, -27.5f), Pt, null, 2.3f, 0f));
 
         // Desorientada en el pasillo del P2.
         personas.Add(CrearPersona(raiz, "Assets/Prefabs/Persona_Desorientada.prefab", "Desorientada_P2",
