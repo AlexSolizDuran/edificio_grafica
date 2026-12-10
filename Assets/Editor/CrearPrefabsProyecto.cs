@@ -24,7 +24,7 @@ public static class CrearPrefabsProyecto
     static int capaEscenario;
     static int capaInteractuable;
 
-    static Material matMadera, matPizarra, matMetal, matPantalla, matDerrumbe, matLuzEmergencia, matPersonaHerida, matPersonaDesorientada;
+    static Material matMadera, matPizarra, matMetal, matPantalla, matDerrumbe, matLuzEmergencia, matPersonaHerida, matPersonaDesorientada, matVidrio;
     static Material matParedExistente, matSalidaExistente, matPisoExistente, matSenalSalida;
 
     [MenuItem("Herramientas/FICCT/Crear prefabs del proyecto")]
@@ -72,6 +72,7 @@ public static class CrearPrefabsProyecto
         matPersonaDesorientada = MaterialNuevo("Mat_PersonaDesorientada", new Color(0.92f, 0.78f, 0.18f));
 
         CrearMaterialSenal();
+        CrearMaterialVidrio();
 
         matParedExistente = AssetDatabase.LoadAssetAtPath<Material>(DirMateriales + "/Mat_Pared.mat");
         matSalidaExistente = AssetDatabase.LoadAssetAtPath<Material>(DirMateriales + "/Mat_Salida.mat");
@@ -102,6 +103,38 @@ public static class CrearPrefabsProyecto
             mat.SetFloat("_Estado", 0f);
         AssetDatabase.CreateAsset(mat, rutaMat);
         matSenalSalida = mat;
+    }
+
+    // Material transparente celeste para los vidrios de las ventanas.
+    static void CrearMaterialVidrio()
+    {
+        string ruta = DirMateriales + "/Mat_Vidrio.mat";
+        var mat = AssetDatabase.LoadAssetAtPath<Material>(ruta);
+        bool nuevo = mat == null;
+        if (nuevo)
+        {
+            mat = new Material(Shader.Find("Universal Render Pipeline/Lit"));
+            mat.name = "Mat_Vidrio";
+        }
+
+        var color = new Color(0.65f, 0.85f, 0.95f, 0.35f);
+        if (mat.HasProperty("_BaseColor")) mat.SetColor("_BaseColor", color);
+        if (mat.HasProperty("_Color")) mat.SetColor("_Color", color);
+        // Transparencia en URP Lit (Unity 6): _Surface=1 + blending alfa.
+        if (mat.HasProperty("_Surface")) mat.SetFloat("_Surface", 1f);
+        if (mat.HasProperty("_SrcBlend")) mat.SetFloat("_SrcBlend", (float)UnityEngine.Rendering.BlendMode.SrcAlpha);
+        if (mat.HasProperty("_SrcBlendAlpha")) mat.SetFloat("_SrcBlendAlpha", (float)UnityEngine.Rendering.BlendMode.SrcAlpha);
+        if (mat.HasProperty("_DstBlend")) mat.SetFloat("_DstBlend", (float)UnityEngine.Rendering.BlendMode.OneMinusSrcAlpha);
+        if (mat.HasProperty("_DstBlendAlpha")) mat.SetFloat("_DstBlendAlpha", (float)UnityEngine.Rendering.BlendMode.OneMinusSrcAlpha);
+        if (mat.HasProperty("_ZWrite")) mat.SetFloat("_ZWrite", 0f);
+        if (mat.HasProperty("_Smoothness")) mat.SetFloat("_Smoothness", 0.9f);
+        mat.EnableKeyword("_SURFACE_TYPE_TRANSPARENT");
+        mat.SetOverrideTag("RenderType", "Transparent");
+        mat.renderQueue = 3000;
+
+        if (nuevo)
+            AssetDatabase.CreateAsset(mat, ruta);
+        matVidrio = mat;
     }
 
     static Material MaterialNuevo(string nombre, Color color, Color? emision = null)
@@ -316,7 +349,7 @@ public static class CrearPrefabsProyecto
     // Puerta en la pared este, cerca de la esquina noreste, pero METIDA
     // 0,8 m dentro del aula: la hoja queda en x = 5 - 0,8 = 4,2 y un nicho
     // con jambas laterales conecta ese plano con el hueco de la pared.
-    // Pizarra centrada en la pared sur.
+    // Pared oeste (frente a la puerta) con 4 ventanas. Pizarra al sur.
     static void CrearAula()
     {
         var raiz = Nodo(null, "Aula", Vector3.zero, Vector3.zero, capaEscenario);
@@ -338,13 +371,60 @@ public static class CrearPrefabsProyecto
         Cubo(raiz.transform, "Piso", new Vector3(ancho * 0.5f, -0.1f, largo * 0.5f),
             new Vector3(ancho, 0.2f, largo), matPiso);
 
-        // Paredes norte, sur y oeste (enteras).
+        // Paredes norte y sur (enteras).
         Cubo(raiz.transform, "Pared_Norte", new Vector3(ancho * 0.5f, alto * 0.5f, 0f),
             new Vector3(ancho, alto, espesor), matPared);
         Cubo(raiz.transform, "Pared_Sur", new Vector3(ancho * 0.5f, alto * 0.5f, largo),
             new Vector3(ancho, alto, espesor), matPared);
-        Cubo(raiz.transform, "Pared_Oeste", new Vector3(0f, alto * 0.5f, largo * 0.5f),
-            new Vector3(espesor, alto, largo), matPared);
+
+        // Pared oeste (la que esta frente a la puerta) con 4 ventanas de
+        // 1,2 x 1,2 m entre y=0,9 y y=2,1, centradas en 4 modulos iguales
+        // de 2,25 m: centros z = 1,125 / 3,375 / 5,625 / 7,875.
+        // Se arma con antepecho bajo, dintel alto y pilares entre ventanas.
+        const float ventanaAncho = 1.2f;
+        const float ventanaY0 = 0.9f;
+        const float ventanaY1 = 2.1f;
+        const int cantidadVentanas = 4;
+        float ventanaYCentro = (ventanaY0 + ventanaY1) * 0.5f;
+        float ventanaAlto = ventanaY1 - ventanaY0;
+
+        Cubo(raiz.transform, "Antepecho_Oeste", new Vector3(0f, ventanaY0 * 0.5f, largo * 0.5f),
+            new Vector3(espesor, ventanaY0, largo), matPared);
+        Cubo(raiz.transform, "Dintel_Oeste", new Vector3(0f, (ventanaY1 + alto) * 0.5f, largo * 0.5f),
+            new Vector3(espesor, alto - ventanaY1, largo), matPared);
+
+        float extremoAnterior = 0f;
+        for (int i = 0; i < cantidadVentanas; i++)
+        {
+            float centro = largo * (i + 0.5f) / cantidadVentanas;
+            float inicio = centro - ventanaAncho * 0.5f;
+            float fin = centro + ventanaAncho * 0.5f;
+
+            if (inicio > extremoAnterior)
+                Cubo(raiz.transform, "Pilar_Oeste_" + (i + 1),
+                    new Vector3(0f, ventanaYCentro, (extremoAnterior + inicio) * 0.5f),
+                    new Vector3(espesor, ventanaAlto, inicio - extremoAnterior), matPared);
+
+            string n = "Ventana_" + (i + 1);
+            Cubo(raiz.transform, n + "_Vidrio", new Vector3(0f, ventanaYCentro, centro),
+                new Vector3(0.04f, ventanaAlto, ventanaAncho), matVidrio, conCollider: false);
+            Cubo(raiz.transform, n + "_MarcoArriba", new Vector3(0f, ventanaY1 - 0.04f, centro),
+                new Vector3(espesor + 0.04f, 0.08f, ventanaAncho), matMetal);
+            Cubo(raiz.transform, n + "_MarcoAbajo", new Vector3(0f, ventanaY0 + 0.04f, centro),
+                new Vector3(espesor + 0.08f, 0.08f, ventanaAncho + 0.08f), matMetal);
+            Cubo(raiz.transform, n + "_MarcoNorte", new Vector3(0f, ventanaYCentro, inicio + 0.04f),
+                new Vector3(espesor + 0.04f, ventanaAlto, 0.08f), matMetal);
+            Cubo(raiz.transform, n + "_MarcoSur", new Vector3(0f, ventanaYCentro, fin - 0.04f),
+                new Vector3(espesor + 0.04f, ventanaAlto, 0.08f), matMetal);
+            Cubo(raiz.transform, n + "_MarcoCentro", new Vector3(0f, ventanaYCentro, centro),
+                new Vector3(espesor + 0.04f, ventanaAlto, 0.06f), matMetal);
+
+            extremoAnterior = fin;
+        }
+        if (largo > extremoAnterior)
+            Cubo(raiz.transform, "Pilar_Oeste_Final",
+                new Vector3(0f, ventanaYCentro, (extremoAnterior + largo) * 0.5f),
+                new Vector3(espesor, ventanaAlto, largo - extremoAnterior), matPared);
 
         // Pared este partida por el hueco de la puerta + dintel sobre el hueco.
         Cubo(raiz.transform, "Pared_Este_Norte", new Vector3(ancho, alto * 0.5f, puertaZ0 * 0.5f),
