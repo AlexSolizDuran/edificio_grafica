@@ -53,6 +53,7 @@ public static class CrearPrefabsProyecto
         CrearEscritorio();
         CrearPuertaExtintorYVarios();
         CrearMesaLaboratorio();
+        CrearMesaGrande();
         CrearComputadora();
         CrearLetrina();
         CrearLavamanos();
@@ -88,6 +89,19 @@ public static class CrearPrefabsProyecto
         AssetDatabase.SaveAssets();
         AssetDatabase.Refresh();
         Debug.Log("PREFABS_CREADOS Escalera regenerada.");
+    }
+
+    // Regenera SOLO la mesa grande de biblioteca. Batch:
+    // -executeMethod CrearPrefabsProyecto.CrearSoloMesaGrande
+    public static void CrearSoloMesaGrande()
+    {
+        capaEscenario = LayerMask.NameToLayer("Escenario");
+        capaInteractuable = LayerMask.NameToLayer("Interactuable");
+        CrearMateriales();
+        CrearMesaGrande();
+        AssetDatabase.SaveAssets();
+        AssetDatabase.Refresh();
+        Debug.Log("PREFABS_CREADOS Mesa_Grande regenerada.");
     }
 
     // ---------- Materiales ----------
@@ -473,6 +487,20 @@ public static class CrearPrefabsProyecto
             foreach (var sz in new[] { -0.32f, 0.32f })
                 Cubo(raiz.transform, "Pata", new Vector3(sx, 0.44f, sz), new Vector3(0.07f, 0.88f, 0.07f), matMetal, conCollider: false);
         Guardar(raiz, "Mesa_Laboratorio");
+    }
+
+    // Mesa grande de lectura (biblioteca): tablero de 2,4 x 1,2 m a 0,77 m
+    // de alto, paneles laterales, travesaño inferior y divisor central
+    // elevado a lo largo del eje X. Origen a ras de piso, centro del tablero.
+    static void CrearMesaGrande()
+    {
+        var raiz = Nodo(null, "Mesa_Grande", Vector3.zero, Vector3.zero, capaEscenario);
+        Cubo(raiz.transform, "Tablero", new Vector3(0f, 0.74f, 0f), new Vector3(2.4f, 0.06f, 1.2f), matMadera);
+        Cubo(raiz.transform, "DivisorCentral", new Vector3(0f, 0.92f, 0f), new Vector3(2.2f, 0.30f, 0.04f), matMadera);
+        foreach (var sx in new[] { -1.05f, 1.05f })
+            Cubo(raiz.transform, sx < 0f ? "LateralOeste" : "LateralEste", new Vector3(sx, 0.36f, 0f), new Vector3(0.08f, 0.72f, 1.0f), matMadera);
+        Cubo(raiz.transform, "Travesano", new Vector3(0f, 0.25f, 0f), new Vector3(2.0f, 0.08f, 0.08f), matMadera, conCollider: false);
+        Guardar(raiz, "Mesa_Grande");
     }
 
     // Origen: superficie del escritorio/mesa (y=0 sobre el tablero).
