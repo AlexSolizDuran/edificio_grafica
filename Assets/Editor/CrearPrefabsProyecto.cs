@@ -3,13 +3,15 @@ using UnityEngine;
 using UnityEngine.AI;
 using UnityEngine.ProBuilder;
 
-// Genera (y regenera) los prefabs del proyecto FICCT reutilizando los
-// prefabs de clase de 6 m. Ejecutar desde el menu:
+// Genera (y regenera) los prefabs del proyecto FICCT. El aula se arma
+// desde cero con cubos propios (sin tiles de 6 m). Ejecutar desde el menu:
 //   Herramientas > FICCT > Crear prefabs del proyecto
 // o en batch: -executeMethod CrearPrefabsProyecto.CrearTodo
 //
 // Origenes (importante):
-//  - Aula: esquina noroeste a ras de piso. Este = +X, Sur = +Z. Mide 6 x 12 m.
+//  - Aula: esquina noroeste a ras de piso. Este = +X, Sur = +Z. Mide 5 x 10 m.
+//    La puerta va metida 0,8 m dentro del aula respecto a la pared este,
+//    en un nicho con jambas laterales que cierran el hueco.
 //  - Puerta_Aula: pivot = bisagra a ras de piso y pegada al lado de la pared
 //    (jamba norte). La hoja se extiende hacia +Z y abre hacia adentro (-X).
 //  - Escalera: base a ras de piso, sube hacia +Z hasta +3 m (un piso).
@@ -310,26 +312,68 @@ public static class CrearPrefabsProyecto
         Guardar(raiz, "Escalera");
     }
 
-    // Aula 6 x 12 m (1 x 2 tiles) con puerta en la pared este, cerca de la
-    // esquina noreste, y pizarra centrada en la pared sur.
+    // Aula 5 x 10 x 3 m armada desde cero con cubos (sin prefabs de 6 m).
+    // Puerta en la pared este, cerca de la esquina noreste, pero METIDA
+    // 0,8 m dentro del aula: la hoja queda en x = 5 - 0,8 = 4,2 y un nicho
+    // con jambas laterales conecta ese plano con el hueco de la pared.
+    // Pizarra centrada en la pared sur.
     static void CrearAula()
     {
         var raiz = Nodo(null, "Aula", Vector3.zero, Vector3.zero, capaEscenario);
 
-        Instanciar(DirPrefabs + "/Piso_6x6.prefab", raiz.transform, "Piso_Norte", new Vector3(3f, -0.1f, 3f), 0f);
-        Instanciar(DirPrefabs + "/Piso_6x6.prefab", raiz.transform, "Piso_Sur", new Vector3(3f, -0.1f, 9f), 0f);
+        const float ancho = 5f;        // X (oeste -> este)
+        const float largo = 10f;       // Z (norte -> sur)
+        const float alto = 3f;
+        const float espesor = 0.2f;
+        const float puertaZ0 = 2.5f;   // hueco en la pared este: z 2,5..3,5
+        const float puertaZ1 = 3.5f;
+        const float puertaAlto = 2.1f;
+        const float profundidadReceso = 0.8f;
+        float puertaX = ancho - profundidadReceso; // plano de la hoja: 4,2
 
-        Instanciar(DirPrefabs + "/Pared_6m.prefab", raiz.transform, "Pared_Norte", new Vector3(3f, 1.5f, 0f), 0f);
-        Instanciar(DirPrefabs + "/Pared_6m.prefab", raiz.transform, "Pared_Sur", new Vector3(3f, 1.5f, 12f), 0f);
-        Instanciar(DirPrefabs + "/Pared_6m.prefab", raiz.transform, "Pared_Oeste_1", new Vector3(0f, 1.5f, 3f), 90f);
-        Instanciar(DirPrefabs + "/Pared_6m.prefab", raiz.transform, "Pared_Oeste_2", new Vector3(0f, 1.5f, 9f), 90f);
-        Instanciar(DirPrefabs + "/Pared_6m.prefab", raiz.transform, "Pared_Este_Sur", new Vector3(6f, 1.5f, 9f), 90f);
-        Instanciar(DirPrefabs + "/Pared_Puerta_6m.prefab", raiz.transform, "Pared_Este_Puerta", new Vector3(6f, 1.5f, 3f), 90f);
+        Material matPiso = matPisoExistente;
+        Material matPared = matParedExistente;
 
-        // Hueco de la puerta: z 2,5..3,5. Bisagra en la jamba norte (lado pared).
-        Instanciar(DirPrefabs + "/Puerta_Aula.prefab", raiz.transform, "Puerta_Aula", new Vector3(6f, 0f, 2.5f), 0f);
+        // Piso: una sola losa de 5 x 10 m.
+        Cubo(raiz.transform, "Piso", new Vector3(ancho * 0.5f, -0.1f, largo * 0.5f),
+            new Vector3(ancho, 0.2f, largo), matPiso);
+
+        // Paredes norte, sur y oeste (enteras).
+        Cubo(raiz.transform, "Pared_Norte", new Vector3(ancho * 0.5f, alto * 0.5f, 0f),
+            new Vector3(ancho, alto, espesor), matPared);
+        Cubo(raiz.transform, "Pared_Sur", new Vector3(ancho * 0.5f, alto * 0.5f, largo),
+            new Vector3(ancho, alto, espesor), matPared);
+        Cubo(raiz.transform, "Pared_Oeste", new Vector3(0f, alto * 0.5f, largo * 0.5f),
+            new Vector3(espesor, alto, largo), matPared);
+
+        // Pared este partida por el hueco de la puerta + dintel sobre el hueco.
+        Cubo(raiz.transform, "Pared_Este_Norte", new Vector3(ancho, alto * 0.5f, puertaZ0 * 0.5f),
+            new Vector3(espesor, alto, puertaZ0), matPared);
+        Cubo(raiz.transform, "Pared_Este_Sur", new Vector3(ancho, alto * 0.5f, (puertaZ1 + largo) * 0.5f),
+            new Vector3(espesor, alto, largo - puertaZ1), matPared);
+        Cubo(raiz.transform, "Dintel_Este", new Vector3(ancho, (puertaAlto + alto) * 0.5f, (puertaZ0 + puertaZ1) * 0.5f),
+            new Vector3(espesor, alto - puertaAlto, puertaZ1 - puertaZ0), matPared);
+
+        // Nicho de la puerta (0,8 m dentro del aula): jambas laterales que van
+        // del plano de la hoja (x=4,2) hasta la pared este, pegadas a los lados
+        // del hueco para que no se pueda rodear la hoja cerrada. Sus caras
+        // interiores quedan alineadas con los bordes del hueco (z=2,5 y 3,5).
+        float hastaParedEste = ancho + espesor * 0.5f; // cara exterior este: 5,1
+        float largoReceso = hastaParedEste - puertaX;  // 0,9 (0,8 útil + metido en la pared)
+        float centroRecesoX = (puertaX + hastaParedEste) * 0.5f;
+        Cubo(raiz.transform, "Receso_Norte", new Vector3(centroRecesoX, alto * 0.5f, puertaZ0 - espesor * 0.5f),
+            new Vector3(largoReceso, alto, espesor), matPared);
+        Cubo(raiz.transform, "Receso_Sur", new Vector3(centroRecesoX, alto * 0.5f, puertaZ1 + espesor * 0.5f),
+            new Vector3(largoReceso, alto, espesor), matPared);
+        // Dintel del nicho sobre la puerta, entre el plano de la hoja y la pared.
+        float hastaCaraInteriorEste = ancho - espesor * 0.5f; // 4,9
+        Cubo(raiz.transform, "Dintel_Receso", new Vector3((puertaX + hastaCaraInteriorEste) * 0.5f, (puertaAlto + alto) * 0.5f, (puertaZ0 + puertaZ1) * 0.5f),
+            new Vector3(hastaCaraInteriorEste - puertaX, alto - puertaAlto, puertaZ1 - puertaZ0), matPared);
+
+        // Hoja metida 0,8 m dentro del aula. Bisagra en la jamba norte (z=2,5).
+        Instanciar(DirPrefabs + "/Puerta_Aula.prefab", raiz.transform, "Puerta_Aula", new Vector3(puertaX, 0f, puertaZ0), 0f);
         // Pizarra centrada en la pared sur, mirando hacia el interior.
-        Instanciar(DirPrefabs + "/Pizarra.prefab", raiz.transform, "Pizarra", new Vector3(3f, 0f, 11.88f), 180f);
+        Instanciar(DirPrefabs + "/Pizarra.prefab", raiz.transform, "Pizarra", new Vector3(ancho * 0.5f, 0f, largo - 0.12f), 180f);
 
         Guardar(raiz, "Aula");
     }
@@ -339,13 +383,15 @@ public static class CrearPrefabsProyecto
         var raiz = Nodo(null, "Laboratorio", Vector3.zero, Vector3.zero, capaEscenario);
         Instanciar(DirPrefabs + "/Aula.prefab", raiz.transform, "Aula", Vector3.zero, 0f);
 
-        foreach (var z in new[] { 3.5f, 8.5f })
+        // Aula de 5 x 10 m: mesas en los cuartos del largo (z=2,5 y 7,5),
+        // centradas al oeste; quedan lejos del nicho de la puerta (x>=4,2).
+        foreach (var z in new[] { 2.5f, 7.5f })
         {
-            Instanciar(DirPrefabs + "/Mesa_Laboratorio.prefab", raiz.transform, "Mesa_Laboratorio", new Vector3(1.6f, 0f, z), 90f);
-            Instanciar(DirPrefabs + "/Computadora.prefab", raiz.transform, "Computadora", new Vector3(1.6f, 0.94f, z - 0.3f), 90f);
-            Instanciar(DirPrefabs + "/Computadora.prefab", raiz.transform, "Computadora", new Vector3(1.6f, 0.94f, z + 0.3f), 90f);
-            Instanciar(DirPrefabs + "/Silla.prefab", raiz.transform, "Silla", new Vector3(2.45f, 0f, z - 0.3f), -90f);
-            Instanciar(DirPrefabs + "/Silla.prefab", raiz.transform, "Silla", new Vector3(2.45f, 0f, z + 0.3f), -90f);
+            Instanciar(DirPrefabs + "/Mesa_Laboratorio.prefab", raiz.transform, "Mesa_Laboratorio", new Vector3(1.8f, 0f, z), 90f);
+            Instanciar(DirPrefabs + "/Computadora.prefab", raiz.transform, "Computadora", new Vector3(1.8f, 0.94f, z - 0.3f), 90f);
+            Instanciar(DirPrefabs + "/Computadora.prefab", raiz.transform, "Computadora", new Vector3(1.8f, 0.94f, z + 0.3f), 90f);
+            Instanciar(DirPrefabs + "/Silla.prefab", raiz.transform, "Silla", new Vector3(2.65f, 0f, z - 0.3f), -90f);
+            Instanciar(DirPrefabs + "/Silla.prefab", raiz.transform, "Silla", new Vector3(2.65f, 0f, z + 0.3f), -90f);
         }
 
         Guardar(raiz, "Laboratorio");
