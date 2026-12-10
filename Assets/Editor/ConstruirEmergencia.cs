@@ -106,14 +106,14 @@ public static class ConstruirEmergencia
         var fuegos = new List<GameObject>
         {
             CrearFuego(raizFuegos.transform, "Fuego_P4_AulaComputo", new Vector3(33.5f, Y_P4, 7.5f),  TamanioFuego.Pequeno, 1.7f),
+            // Fuego del baño del P1 en el umbral de su puerta, del lado del
+            // aula contigua (z=16.6): visible al acercarse y, con su
+            // obstáculo, el herido (23.4,0,20) no puede salir hasta apagarlo.
+            CrearFuego(raizFuegos.transform, "Fuego_P1_Bano_Puerta", new Vector3(24.6f, Y_P1, 16.6f), TamanioFuego.Pequeno, 1.5f),
             CrearFuego(raizFuegos.transform, "Fuego_P2_Oficina_Mision", new Vector3(31.5f, Y_P2, -27.0f), TamanioFuego.Pequeno, 1.5f),
             CrearFuego(raizFuegos.transform, "Fuego_P2_AulaOeste",   new Vector3(20.7f, Y_P2, -1.4f),  TamanioFuego.Grande, 2.1f),
             CrearFuego(raizFuegos.transform, "Fuego_PB_Escalera",    new Vector3(25.7f, Y_PB, -20.8f), TamanioFuego.Pequeno, 1.4f),
             CrearFuego(raizFuegos.transform, "Fuego_P1_Oficina",     new Vector3(22.5f, Y_P1, -27.0f), TamanioFuego.Pequeno, 1.6f),
-            // Tapona la puerta del baño del P1 (herido en (23.4,0,20)): su
-            // obstáculo recorta la salida y el rescatado no puede salir
-            // hasta que el jugador lo apaga con el extintor.
-            CrearFuego(raizFuegos.transform, "Fuego_P1_Bano_Puerta", new Vector3(24.6f, Y_P1, 17.3f), TamanioFuego.Pequeno, 1.5f),
             CrearFuego(raizFuegos.transform, "Fuego_P3_AulaEste",    new Vector3(33.4f, Y_P3, -18.4f), TamanioFuego.Grande, 2.1f),
         };
 
@@ -213,9 +213,10 @@ public static class ConstruirEmergencia
         soGestor.FindProperty("rutaBloqueada").objectReferenceValue = ruta;
 
         // Segundos tras la alarma, en el mismo orden que la lista de fuegos:
-        // P4_Cómputo 0 (al sonar la alarma), P2_Oficina 5, P2_AulaOeste 20,
-        // PB_Escalera 35, P1_Oficina 50, P1_Bano 65, P3_AulaEste 80.
-        var igniciones = new[] { 0f, 5f, 20f, 35f, 50f, 65f, 80f };
+        // P4_Cómputo 0 y P1_Bano_Puerta 0 (ambos al sonar la alarma),
+        // P2_Oficina 5, P2_AulaOeste 20, PB_Escalera 35, P1_Oficina 50,
+        // P3_AulaEste 65.
+        var igniciones = new[] { 0f, 0f, 5f, 20f, 35f, 50f, 65f };
         var prop = soGestor.FindProperty("propagacion");
         prop.arraySize = fuegos.Count;
         for (int i = 0; i < fuegos.Count; i++)
