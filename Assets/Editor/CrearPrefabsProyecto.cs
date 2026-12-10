@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using UnityEditor;
 using UnityEngine;
 using UnityEngine.AI;
@@ -253,16 +254,157 @@ public static class CrearPrefabsProyecto
         return inst;
     }
 
+    // Guarda el prefab CONSERVANDO los IDs internos (fileID) del asset
+    // existente: la raiz se edita en el lugar (LoadPrefabContents) y solo
+    // se reemplazan sus hijos. Borrar y recrear el asset asignaba IDs
+    // nuevos y las escenas perdian las posiciones de las instancias ya
+    // colocadas (quedaban apiladas en el origen). Los hijos nuevos reciben
+    // IDs nuevos, pero eso no afecta a las instancias colocadas.
     static void Guardar(GameObject raiz, string nombre)
     {
         string ruta = DirPrefabs + "/" + nombre + ".prefab";
-        if (AssetDatabase.LoadAssetAtPath<GameObject>(ruta) != null)
-            AssetDatabase.DeleteAsset(ruta);
         bool ok;
-        PrefabUtility.SaveAsPrefabAsset(raiz, ruta, out ok);
-        Object.DestroyImmediate(raiz);
+        var existente = AssetDatabase.LoadAssetAtPath<GameObject>(ruta);
+        if (existente == null)
+        {
+            PrefabUtility.SaveAsPrefabAsset(raiz, ruta, out ok);
+            Object.DestroyImmediate(raiz);
+        }
+        else
+        {
+            var destino = PrefabUtility.LoadPrefabContents(ruta);
+            destino.name = raiz.name;
+            destino.layer = raiz.layer;
+            destino.transform.localPosition = raiz.transform.localPosition;
+            destino.transform.localRotation = raiz.transform.localRotation;
+            destino.transform.localScale = raiz.transform.localScale;
+            SincronizarComponentes(raiz, destino);
+            for (int i = destino.transform.childCount - 1; i >= 0; i--)
+                Object.DestroyImmediate(destino.transform.GetChild(i).gameObject);
+            foreach (Transform hijo in raiz.transform)
+                CopiarNodo(hijo.gameObject, destino.transform);
+            PrefabUtility.SaveAsPrefabAsset(destino, ruta, out ok);
+            PrefabUtility.UnloadPrefabContents(destino);
+            Object.DestroyImmediate(raiz);
+        }
         if (!ok) Debug.LogError("No se pudo guardar " + ruta);
         else Debug.Log("Prefab creado: " + ruta);
+    }
+
+    // Copia un nodo del arbol recien armado hacia el contenido del prefab.
+    // Si el nodo es la raiz de una instancia anidada (ej. Puerta_Aula dentro
+    // del Aula), instancia su prefab para no perder el enlace; si es un
+    // objeto comun, lo crea y copia sus componentes e hijos.
+    static void CopiarNodo(GameObject origen, Transform padreDestino)
+    {
+        bool esInstancia = EsRaizDeInstancia(origen, out GameObject fuentePrefab);
+        GameObject destino;
+        if (esInstancia)
+        {
+            destino = PrefabUtility.InstantiatePrefab(fuentePrefab, padreDestino) as GameObject;
+        }
+        else
+        {
+            destino = new GameObject(origen.name);
+            destino.transform.SetParent(padreDestino, false);
+        }
+        destino.name = origen.name;
+        destino.layer = origen.layer;
+        destino.transform.localPosition = origen.transform.localPosition;
+        destino.transform.localRotation = origen.transform.localRotation;
+        destino.transform.localScale = origen.transform.localScale;
+        SincronizarComponentes(origen, destino);
+        if (!esInstancia)
+        {
+            foreach (Transform hijo in origen.transform)
+                CopiarNodo(hijo.gameObject, destino.transform);
+        }
+    }
+
+    // True si el objeto es la raiz de una instancia de prefab (su padre no
+    // pertenece a la misma instancia).
+    static bool EsRaizDeInstancia(GameObject go, out GameObject fuente)
+    {
+        fuente = PrefabUtility.GetCorrespondingObjectFromSource(go);
+        if (fuente == null) return false;
+        var padre = go.transform.parent;
+        if (padre == null) return true;
+        var fuentePadre = PrefabUtility.GetCorrespondingObjectFromSource(padre.gameObject);
+        return fuentePadre == null || fuente.transform.parent == null ||
+               fuente.transform.parent.gameObject != fuentePadre;
+    }
+
+    // Deja destino con los mismos componentes (y valores) que origen:
+    // agrega los que faltan, copia sus propiedades serializadas y quita
+    // los que sobren (nunca el Transform).
+    static void SincronizarComponentes(GameObject origen, GameObject destino)
+    {
+        var usados = new HashSet<Component>();
+        usados.Add(destino.transform);
+        foreach (var co in origen.GetComponents<Component>())
+        {
+            if (co is Transform) continue;
+            Component cd = null;
+            foreach (var c in destino.GetComponents<Component>())
+            {
+                if (!usados.Contains(c) && c.GetType() == co.GetType()) { cd = c; break; }
+            }
+            if (cd == null) cd = destino.AddComponent(co.GetType());
+            usados.Add(cd);
+            CopiarPropiedadesSerializadas(co, cd);
+            // El "enabled" de algunos componentes no se copia por el
+            // iterador serializado (quedaba siempre activado): se asigna
+            // directo segun el tipo.
+            if (co is Behaviour behO && cd is Behaviour behD) behD.enabled = behO.enabled;
+            if (co is Collider colO && cd is Collider colD)
+            {
+                colD.enabled = colO.enabled;
+                colD.isTrigger = colO.isTrigger;
+            }
+            if (co is Renderer rendO && cd is Renderer rendD) rendD.enabled = rendO.enabled;
+            // Las listas de materiales y las mallas no siempre se copian por
+            // el iterador serializado; se asignan directo.
+            if (co is Renderer ro && cd is Renderer rd) rd.sharedMaterials = ro.sharedMaterials;
+            if (co is MeshFilter fo && cd is MeshFilter fd) fd.sharedMesh = fo.sharedMesh;
+            if (co is MeshCollider mo && cd is MeshCollider md) md.sharedMesh = mo.sharedMesh;
+        }
+        foreach (var c in destino.GetComponents<Component>())
+        {
+            if (!usados.Contains(c)) Object.DestroyImmediate(c);
+        }
+    }
+
+    static void CopiarPropiedadesSerializadas(Component origen, Component destino)
+    {
+        var soO = new SerializedObject(origen);
+        var soD = new SerializedObject(destino);
+        var it = soO.GetIterator();
+        if (!it.NextVisible(true)) return;
+        do
+        {
+            if (it.propertyPath == "m_ObjectHideFlags" || it.propertyPath == "m_CorrespondingSourceObject" ||
+                it.propertyPath == "m_PrefabInstance" || it.propertyPath == "m_PrefabAsset") continue;
+            var pd = soD.FindProperty(it.propertyPath);
+            if (pd == null) continue;
+            switch (it.propertyType)
+            {
+                case SerializedPropertyType.Integer: pd.intValue = it.intValue; break;
+                case SerializedPropertyType.Boolean: pd.boolValue = it.boolValue; break;
+                case SerializedPropertyType.Float: pd.floatValue = it.floatValue; break;
+                case SerializedPropertyType.String: pd.stringValue = it.stringValue; break;
+                case SerializedPropertyType.Color: pd.colorValue = it.colorValue; break;
+                case SerializedPropertyType.ObjectReference: pd.objectReferenceValue = it.objectReferenceValue; break;
+                case SerializedPropertyType.Enum: pd.enumValueIndex = it.enumValueIndex; break;
+                case SerializedPropertyType.Vector2: pd.vector2Value = it.vector2Value; break;
+                case SerializedPropertyType.Vector3: pd.vector3Value = it.vector3Value; break;
+                case SerializedPropertyType.Vector4: pd.vector4Value = it.vector4Value; break;
+                case SerializedPropertyType.Quaternion: pd.quaternionValue = it.quaternionValue; break;
+                case SerializedPropertyType.Rect: pd.rectValue = it.rectValue; break;
+                case SerializedPropertyType.Bounds: pd.boundsValue = it.boundsValue; break;
+                case SerializedPropertyType.Character: pd.intValue = it.intValue; break;
+            }
+        } while (it.NextVisible(false));
+        soD.ApplyModifiedProperties();
     }
 
     static void CapaRecursiva(GameObject raiz, int capa)

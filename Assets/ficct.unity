@@ -527,6 +527,18 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 7822622006622344598, guid: ea9a52d9eec229dc9b9849daebae6ac6, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: 20
+      objectReference: {fileID: 0}
+    - target: {fileID: 7822622006622344598, guid: ea9a52d9eec229dc9b9849daebae6ac6, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: -1
+      objectReference: {fileID: 0}
+    - target: {fileID: 8683896453272519004, guid: ea9a52d9eec229dc9b9849daebae6ac6, type: 3}
+      propertyPath: m_Name
+      value: Aula_PizarraNorte (2)
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -739,6 +751,30 @@ PrefabInstance:
     - target: {fileID: 7593453404221066439, guid: 176477ec198f798e89d567d87a4dca56, type: 3}
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7625570593097889025, guid: 176477ec198f798e89d567d87a4dca56, type: 3}
+      propertyPath: m_LocalScale.x
+      value: 1.5
+      objectReference: {fileID: 0}
+    - target: {fileID: 7625570593097889025, guid: 176477ec198f798e89d567d87a4dca56, type: 3}
+      propertyPath: m_LocalScale.y
+      value: 0.5
+      objectReference: {fileID: 0}
+    - target: {fileID: 7625570593097889025, guid: 176477ec198f798e89d567d87a4dca56, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: 25
+      objectReference: {fileID: 0}
+    - target: {fileID: 7625570593097889025, guid: 176477ec198f798e89d567d87a4dca56, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: -23
+      objectReference: {fileID: 0}
+    - target: {fileID: 7625570593097889025, guid: 176477ec198f798e89d567d87a4dca56, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 0.7071068
+      objectReference: {fileID: 0}
+    - target: {fileID: 7625570593097889025, guid: 176477ec198f798e89d567d87a4dca56, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: -0.7071068
       objectReference: {fileID: 0}
     - target: {fileID: 7738524840159127444, guid: 176477ec198f798e89d567d87a4dca56, type: 3}
       propertyPath: m_Mesh
@@ -1605,6 +1641,14 @@ PrefabInstance:
       propertyPath: m_Name
       value: Aula (2)
       objectReference: {fileID: 0}
+    - target: {fileID: 5800140041972699797, guid: 6c5a6abf233320cecbad04368cf25826, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: 20
+      objectReference: {fileID: 0}
+    - target: {fileID: 5800140041972699797, guid: 6c5a6abf233320cecbad04368cf25826, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: -10
+      objectReference: {fileID: 0}
     - target: {fileID: 9195930880114099474, guid: 6c5a6abf233320cecbad04368cf25826, type: 3}
       propertyPath: m_LocalPosition.x
       value: 34
@@ -2015,6 +2059,26 @@ PrefabInstance:
     m_TransformParent: {fileID: 0}
     m_Modifications:
     - target: {fileID: 4434589782111211700, guid: 6c5a6abf233320cecbad04368cf25826, type: 3}
+      propertyPath: m_Name
+      value: Aula (1)
+      objectReference: {fileID: 0}
+    - target: {fileID: 5800140041972699797, guid: 6c5a6abf233320cecbad04368cf25826, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: 34
+      objectReference: {fileID: 0}
+    - target: {fileID: 5800140041972699797, guid: 6c5a6abf233320cecbad04368cf25826, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: -10
+      objectReference: {fileID: 0}
+    - target: {fileID: 5800140041972699797, guid: 6c5a6abf233320cecbad04368cf25826, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: -0.00000004371139
+      objectReference: {fileID: 0}
+    - target: {fileID: 5800140041972699797, guid: 6c5a6abf233320cecbad04368cf25826, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 6724261102332218664, guid: 6c5a6abf233320cecbad04368cf25826, type: 3}
       propertyPath: m_Name
       value: Aula (1)
       objectReference: {fileID: 0}
@@ -4251,6 +4315,26 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 7822622006622344598, guid: ea9a52d9eec229dc9b9849daebae6ac6, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: 34
+      objectReference: {fileID: 0}
+    - target: {fileID: 7822622006622344598, guid: ea9a52d9eec229dc9b9849daebae6ac6, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: -1
+      objectReference: {fileID: 0}
+    - target: {fileID: 7822622006622344598, guid: ea9a52d9eec229dc9b9849daebae6ac6, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: -0.00000004371139
+      objectReference: {fileID: 0}
+    - target: {fileID: 7822622006622344598, guid: ea9a52d9eec229dc9b9849daebae6ac6, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 8683896453272519004, guid: ea9a52d9eec229dc9b9849daebae6ac6, type: 3}
+      propertyPath: m_Name
+      value: Aula_PizarraNorte (1)
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -4664,6 +4748,14 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 7822622006622344598, guid: ea9a52d9eec229dc9b9849daebae6ac6, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: 20
+      objectReference: {fileID: 0}
+    - target: {fileID: 7822622006622344598, guid: ea9a52d9eec229dc9b9849daebae6ac6, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: -19
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -4749,6 +4841,10 @@ PrefabInstance:
       propertyPath: m_Mesh
       value: 
       objectReference: {fileID: 1398443204}
+    - target: {fileID: 3519965058776607459, guid: 176477ec198f798e89d567d87a4dca56, type: 3}
+      propertyPath: m_Name
+      value: Escalera (1)
+      objectReference: {fileID: 0}
     - target: {fileID: 3758329854247176328, guid: 176477ec198f798e89d567d87a4dca56, type: 3}
       propertyPath: m_Mesh
       value: 
@@ -4877,6 +4973,34 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 7625570593097889025, guid: 176477ec198f798e89d567d87a4dca56, type: 3}
+      propertyPath: m_LocalScale.x
+      value: 1.5
+      objectReference: {fileID: 0}
+    - target: {fileID: 7625570593097889025, guid: 176477ec198f798e89d567d87a4dca56, type: 3}
+      propertyPath: m_LocalScale.y
+      value: 0.5
+      objectReference: {fileID: 0}
+    - target: {fileID: 7625570593097889025, guid: 176477ec198f798e89d567d87a4dca56, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: 21.6
+      objectReference: {fileID: 0}
+    - target: {fileID: 7625570593097889025, guid: 176477ec198f798e89d567d87a4dca56, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 1.2
+      objectReference: {fileID: 0}
+    - target: {fileID: 7625570593097889025, guid: 176477ec198f798e89d567d87a4dca56, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: -20.5
+      objectReference: {fileID: 0}
+    - target: {fileID: 7625570593097889025, guid: 176477ec198f798e89d567d87a4dca56, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 0.7071068
+      objectReference: {fileID: 0}
+    - target: {fileID: 7625570593097889025, guid: 176477ec198f798e89d567d87a4dca56, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: 0.7071068
+      objectReference: {fileID: 0}
     - target: {fileID: 7738524840159127444, guid: 176477ec198f798e89d567d87a4dca56, type: 3}
       propertyPath: m_Mesh
       value: 
@@ -4937,6 +5061,26 @@ PrefabInstance:
     - target: {fileID: 4434589782111211700, guid: 6c5a6abf233320cecbad04368cf25826, type: 3}
       propertyPath: m_Name
       value: Aula
+      objectReference: {fileID: 0}
+    - target: {fileID: 5800140041972699797, guid: 6c5a6abf233320cecbad04368cf25826, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: 34
+      objectReference: {fileID: 0}
+    - target: {fileID: 5800140041972699797, guid: 6c5a6abf233320cecbad04368cf25826, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 8
+      objectReference: {fileID: 0}
+    - target: {fileID: 5800140041972699797, guid: 6c5a6abf233320cecbad04368cf25826, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: -0.00000004371139
+      objectReference: {fileID: 0}
+    - target: {fileID: 5800140041972699797, guid: 6c5a6abf233320cecbad04368cf25826, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 6724261102332218664, guid: 6c5a6abf233320cecbad04368cf25826, type: 3}
+      propertyPath: m_Name
+      value: Aula (2)
       objectReference: {fileID: 0}
     - target: {fileID: 9195930880114099474, guid: 6c5a6abf233320cecbad04368cf25826, type: 3}
       propertyPath: m_LocalPosition.x
@@ -5517,6 +5661,26 @@ PrefabInstance:
     - target: {fileID: 6689893471459975007, guid: ea9a52d9eec229dc9b9849daebae6ac6, type: 3}
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7822622006622344598, guid: ea9a52d9eec229dc9b9849daebae6ac6, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: 34
+      objectReference: {fileID: 0}
+    - target: {fileID: 7822622006622344598, guid: ea9a52d9eec229dc9b9849daebae6ac6, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 17
+      objectReference: {fileID: 0}
+    - target: {fileID: 7822622006622344598, guid: ea9a52d9eec229dc9b9849daebae6ac6, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: -0.00000004371139
+      objectReference: {fileID: 0}
+    - target: {fileID: 7822622006622344598, guid: ea9a52d9eec229dc9b9849daebae6ac6, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 8683896453272519004, guid: ea9a52d9eec229dc9b9849daebae6ac6, type: 3}
+      propertyPath: m_Name
+      value: Aula_PizarraNorte (3)
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
