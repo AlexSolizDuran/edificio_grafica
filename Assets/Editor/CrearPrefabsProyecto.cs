@@ -15,6 +15,14 @@ using UnityEngine.ProBuilder;
 //  - Puerta_Aula: pivot = bisagra a ras de piso y pegada al lado de la pared
 //    (jamba norte). La hoja se extiende hacia +Z y abre hacia adentro (-X).
 //  - Escalera: base a ras de piso, sube hacia +Z hasta +3 m (un piso).
+//  - Oficina: 5 x 5 m como el Aula (origen noroeste, este = +X). Puerta
+//    NORMAL en el plano de la pared este, en su extremo sur (sin nicho).
+//    Una ventana centrada en la pared oeste.
+//  - Bano: 5 x 6 x 3 m, misma orientacion. Puerta normal en el extremo sur
+//    de la pared este. 4 letrinas contra la pared oeste (mirando al este),
+//    2 lavamanos contra la este con su espejo encima de cada uno.
+//  - Letrina / Lavamanos / Espejo: origen a ras de piso, centro del mueble.
+//    Frente hacia +Z (el tanque/grifo van atras, en -Z).
 public static class CrearPrefabsProyecto
 {
     const string DirPrefabs = "Assets/Prefabs";
@@ -25,6 +33,7 @@ public static class CrearPrefabsProyecto
     static int capaInteractuable;
 
     static Material matMadera, matPizarra, matMetal, matPantalla, matDerrumbe, matLuzEmergencia, matPersonaHerida, matPersonaDesorientada, matVidrio;
+    static Material matPorcelana, matEspejo, matAzulejo;
     static Material matParedExistente, matSalidaExistente, matPisoExistente, matSenalSalida;
 
     [MenuItem("Herramientas/FICCT/Crear prefabs del proyecto")]
@@ -42,6 +51,9 @@ public static class CrearPrefabsProyecto
         CrearPuertaExtintorYVarios();
         CrearMesaLaboratorio();
         CrearComputadora();
+        CrearLetrina();
+        CrearLavamanos();
+        CrearEspejo();
         CrearEscalera();
         CrearExtintor();
         CrearRutaBloqueada();
@@ -53,6 +65,8 @@ public static class CrearPrefabsProyecto
         CrearAula();
         CrearAulaPizarraNorte();
         CrearLaboratorio();
+        CrearOficina();
+        CrearBano();
 
         AssetDatabase.SaveAssets();
         AssetDatabase.Refresh();
@@ -71,6 +85,13 @@ public static class CrearPrefabsProyecto
         matLuzEmergencia = MaterialNuevo("Mat_LuzEmergencia", new Color(0.8f, 0.05f, 0.05f), new Color(1f, 0.05f, 0.05f) * 2f);
         matPersonaHerida = MaterialNuevo("Mat_PersonaHerida", new Color(1f, 0.42f, 0.10f));
         matPersonaDesorientada = MaterialNuevo("Mat_PersonaDesorientada", new Color(0.92f, 0.78f, 0.18f));
+        matPorcelana = MaterialNuevo("Mat_Porcelana", new Color(0.92f, 0.95f, 0.97f));
+        if (matPorcelana.HasProperty("_Smoothness")) matPorcelana.SetFloat("_Smoothness", 0.85f);
+        matEspejo = MaterialNuevo("Mat_Espejo", new Color(0.75f, 0.86f, 0.92f));
+        if (matEspejo.HasProperty("_Metallic")) matEspejo.SetFloat("_Metallic", 1f);
+        if (matEspejo.HasProperty("_Smoothness")) matEspejo.SetFloat("_Smoothness", 1f);
+        matAzulejo = MaterialNuevo("Mat_Azulejo", new Color(0.68f, 0.85f, 0.88f));
+        if (matAzulejo.HasProperty("_Smoothness")) matAzulejo.SetFloat("_Smoothness", 0.75f);
 
         CrearMaterialSenal();
         CrearMaterialVidrio();
@@ -540,6 +561,183 @@ public static class CrearPrefabsProyecto
         }
 
         Guardar(raiz, "Laboratorio");
+    }
+
+    // Letrina (inodoro): tanque atras (-Z), taza al frente (+Z mirando al
+    // usuario). Mide ~0,50 de ancho x 0,72 de fondo x 1,04 de alto.
+    // Para pegarla a una pared: rotar para que el tanque (-Z) mire a la pared.
+    static void CrearLetrina()
+    {
+        var raiz = Nodo(null, "Letrina", Vector3.zero, Vector3.zero, capaEscenario);
+        Cubo(raiz.transform, "Base", new Vector3(0f, 0.04f, 0.02f), new Vector3(0.34f, 0.08f, 0.52f), matPorcelana);
+        Cilindro(raiz.transform, "Pedestal", new Vector3(0f, 0.24f, 0.02f), 0.15f, 0.40f, matPorcelana);
+        var taza = Cilindro(raiz.transform, "Taza", new Vector3(0f, 0.47f, 0.06f), 0.21f, 0.16f, matPorcelana);
+        taza.transform.localScale = new Vector3(0.42f, 0.08f, 0.58f); // taza ovalada
+        Cubo(raiz.transform, "Tapa", new Vector3(0f, 0.57f, 0.06f), new Vector3(0.44f, 0.04f, 0.56f), matPorcelana);
+        Cubo(raiz.transform, "Tanque", new Vector3(0f, 0.72f, -0.26f), new Vector3(0.46f, 0.44f, 0.18f), matPorcelana);
+        Cubo(raiz.transform, "TapaTanque", new Vector3(0f, 0.97f, -0.26f), new Vector3(0.50f, 0.06f, 0.22f), matPorcelana);
+        Cubo(raiz.transform, "Boton", new Vector3(0f, 1.02f, -0.26f), new Vector3(0.16f, 0.04f, 0.10f), matMetal, conCollider: false);
+        Guardar(raiz, "Letrina");
+    }
+
+    // Lavamanos con pedestal: grifo atras (-Z), cuenca al frente (+Z).
+    // Mide ~0,54 de ancho x 0,46 de fondo x 1,09 de alto.
+    static void CrearLavamanos()
+    {
+        var raiz = Nodo(null, "Lavamanos", Vector3.zero, Vector3.zero, capaEscenario);
+        Cilindro(raiz.transform, "Base", new Vector3(0f, 0.03f, -0.02f), 0.16f, 0.06f, matPorcelana);
+        Cilindro(raiz.transform, "Pedestal", new Vector3(0f, 0.375f, -0.02f), 0.09f, 0.75f, matPorcelana);
+        var cuenca = Cilindro(raiz.transform, "Cuenca", new Vector3(0f, 0.82f, 0f), 0.27f, 0.16f, matPorcelana);
+        cuenca.transform.localScale = new Vector3(0.54f, 0.08f, 0.46f);
+        var interior = Cilindro(raiz.transform, "Interior", new Vector3(0f, 0.895f, 0.01f), 0.20f, 0.03f, matAzulejo, conCollider: false);
+        interior.transform.localScale = new Vector3(0.40f, 0.015f, 0.32f);
+        Cilindro(raiz.transform, "GrifoVertical", new Vector3(0f, 0.98f, -0.19f), 0.022f, 0.20f, matMetal, conCollider: false);
+        Cubo(raiz.transform, "GrifoHorizontal", new Vector3(0f, 1.07f, -0.10f), new Vector3(0.045f, 0.045f, 0.20f), matMetal, conCollider: false);
+        Cubo(raiz.transform, "Manija", new Vector3(0.09f, 0.95f, -0.19f), new Vector3(0.12f, 0.03f, 0.04f), matMetal, conCollider: false);
+        Guardar(raiz, "Lavamanos");
+    }
+
+    // Espejo de pared 0,54 x 0,84 m. Origen a ras de piso (el marco queda
+    // entre y=1,13 y y=1,97, justo sobre un lavamanos). Frente hacia +Z.
+    static void CrearEspejo()
+    {
+        var raiz = Nodo(null, "Espejo", Vector3.zero, Vector3.zero, capaEscenario);
+        Cubo(raiz.transform, "Marco", new Vector3(0f, 1.55f, 0f), new Vector3(0.54f, 0.84f, 0.04f), matMetal);
+        Cubo(raiz.transform, "Luna", new Vector3(0f, 1.55f, 0.025f), new Vector3(0.46f, 0.76f, 0.02f), matEspejo, conCollider: false);
+        Guardar(raiz, "Espejo");
+    }
+
+    // Oficina comun 5 x 5 x 3 m: carcasa vacia como el Aula, pero con puerta
+    // NORMAL (en el plano de la pared este, sin nicho de 0,8 m) en el extremo
+    // sur de esa pared (hueco z 3,9..4,9). Una ventana de 1,5 x 1,2 m centrada
+    // en la pared oeste (y 0,9..2,1), frente a la puerta.
+    static void CrearOficina()
+    {
+        var raiz = Nodo(null, "Oficina", Vector3.zero, Vector3.zero, capaEscenario);
+
+        const float ancho = 5f;
+        const float largo = 5f;
+        const float alto = 3f;
+        const float espesor = 0.2f;
+        const float puertaAlto = 2.1f;
+        const float puertaZ0 = 3.9f;   // extremo sur de la pared este
+        const float puertaZ1 = 4.9f;
+
+        Material matPiso = matPisoExistente;
+        Material matPared = matParedExistente;
+
+        Cubo(raiz.transform, "Piso", new Vector3(ancho * 0.5f, -0.1f, largo * 0.5f),
+            new Vector3(ancho, 0.2f, largo), matPiso);
+        Cubo(raiz.transform, "Pared_Norte", new Vector3(ancho * 0.5f, alto * 0.5f, 0f),
+            new Vector3(ancho, alto, espesor), matPared);
+        Cubo(raiz.transform, "Pared_Sur", new Vector3(ancho * 0.5f, alto * 0.5f, largo),
+            new Vector3(ancho, alto, espesor), matPared);
+
+        // Pared oeste con una ventana centrada (z 1,75..3,25).
+        const float ventanaY0 = 0.9f;
+        const float ventanaY1 = 2.1f;
+        const float ventanaCentroZ = 2.5f;
+        const float ventanaAncho = 1.5f;
+        float ventanaYCentro = (ventanaY0 + ventanaY1) * 0.5f;
+        float ventanaAlto = ventanaY1 - ventanaY0;
+        float inicio = ventanaCentroZ - ventanaAncho * 0.5f;
+        float fin = ventanaCentroZ + ventanaAncho * 0.5f;
+
+        Cubo(raiz.transform, "Antepecho_Oeste", new Vector3(0f, ventanaY0 * 0.5f, largo * 0.5f),
+            new Vector3(espesor, ventanaY0, largo), matPared);
+        Cubo(raiz.transform, "Dintel_Oeste", new Vector3(0f, (ventanaY1 + alto) * 0.5f, largo * 0.5f),
+            new Vector3(espesor, alto - ventanaY1, largo), matPared);
+        Cubo(raiz.transform, "Pilar_Oeste_Norte", new Vector3(0f, ventanaYCentro, inicio * 0.5f),
+            new Vector3(espesor, ventanaAlto, inicio), matPared);
+        Cubo(raiz.transform, "Pilar_Oeste_Sur", new Vector3(0f, ventanaYCentro, (fin + largo) * 0.5f),
+            new Vector3(espesor, ventanaAlto, largo - fin), matPared);
+        Cubo(raiz.transform, "Ventana_Vidrio", new Vector3(0f, ventanaYCentro, ventanaCentroZ),
+            new Vector3(0.04f, ventanaAlto, ventanaAncho), matVidrio, conCollider: false);
+        Cubo(raiz.transform, "Ventana_MarcoArriba", new Vector3(0f, ventanaY1 - 0.04f, ventanaCentroZ),
+            new Vector3(espesor + 0.04f, 0.08f, ventanaAncho), matMetal);
+        Cubo(raiz.transform, "Ventana_MarcoAbajo", new Vector3(0f, ventanaY0 + 0.04f, ventanaCentroZ),
+            new Vector3(espesor + 0.08f, 0.08f, ventanaAncho + 0.08f), matMetal);
+        Cubo(raiz.transform, "Ventana_MarcoNorte", new Vector3(0f, ventanaYCentro, inicio + 0.04f),
+            new Vector3(espesor + 0.04f, ventanaAlto, 0.08f), matMetal);
+        Cubo(raiz.transform, "Ventana_MarcoSur", new Vector3(0f, ventanaYCentro, fin - 0.04f),
+            new Vector3(espesor + 0.04f, ventanaAlto, 0.08f), matMetal);
+        Cubo(raiz.transform, "Ventana_MarcoCentro", new Vector3(0f, ventanaYCentro, ventanaCentroZ),
+            new Vector3(espesor + 0.04f, ventanaAlto, 0.06f), matMetal);
+
+        // Pared este con la puerta normal en el extremo sur (sin nicho):
+        // tramo norte hasta el hueco (z=3,9), dintel sobre el hueco y el
+        // poste de la esquina sureste.
+        Cubo(raiz.transform, "Esquina_Sureste", new Vector3(ancho, alto * 0.5f, largo),
+            new Vector3(espesor, alto, espesor), matPared);
+        Cubo(raiz.transform, "Pared_Este_Norte", new Vector3(ancho, alto * 0.5f, puertaZ0 * 0.5f),
+            new Vector3(espesor, alto, puertaZ0), matPared);
+        Cubo(raiz.transform, "Dintel_Este", new Vector3(ancho, (puertaAlto + alto) * 0.5f, (puertaZ0 + puertaZ1) * 0.5f),
+            new Vector3(espesor, alto - puertaAlto, puertaZ1 - puertaZ0), matPared);
+
+        // Hoja en el plano de la pared (x=5,0), bisagra en z=3,9. Abre hacia
+        // adentro (oeste) con el angulo normal del prefab (-95 grados).
+        Instanciar(DirPrefabs + "/Puerta_Aula.prefab", raiz.transform, "Puerta_Aula", new Vector3(ancho, 0f, puertaZ0), 0f);
+
+        Guardar(raiz, "Oficina");
+    }
+
+    // Cuarto de bano 5 x 6 x 3 m. Puerta normal en el extremo sur de la pared
+    // este (hueco z 4,9..5,9). 4 letrinas contra la pared oeste mirando al
+    // este (centros z = 1,0 / 2,4 / 3,8 / 5,2). 2 lavamanos contra la pared
+    // este mirando al oeste (z = 1,5 / 3,0), cada uno con su espejo encima.
+    // Paredes de azulejo; deja libre el pasillo central este-oeste.
+    static void CrearBano()
+    {
+        var raiz = Nodo(null, "Bano", Vector3.zero, Vector3.zero, capaEscenario);
+
+        const float ancho = 5f;
+        const float largo = 6f;
+        const float alto = 3f;
+        const float espesor = 0.2f;
+        const float puertaAlto = 2.1f;
+        const float puertaZ0 = 4.9f;   // extremo sur de la pared este
+        const float puertaZ1 = 5.9f;
+
+        Material matPiso = matPisoExistente;
+        Material matPared = matAzulejo;
+
+        Cubo(raiz.transform, "Piso", new Vector3(ancho * 0.5f, -0.1f, largo * 0.5f),
+            new Vector3(ancho, 0.2f, largo), matPiso);
+        Cubo(raiz.transform, "Pared_Norte", new Vector3(ancho * 0.5f, alto * 0.5f, 0f),
+            new Vector3(ancho, alto, espesor), matPared);
+        Cubo(raiz.transform, "Pared_Sur", new Vector3(ancho * 0.5f, alto * 0.5f, largo),
+            new Vector3(ancho, alto, espesor), matPared);
+        Cubo(raiz.transform, "Pared_Oeste", new Vector3(0f, alto * 0.5f, largo * 0.5f),
+            new Vector3(espesor, alto, largo), matPared);
+
+        Cubo(raiz.transform, "Esquina_Sureste", new Vector3(ancho, alto * 0.5f, largo),
+            new Vector3(espesor, alto, espesor), matPared);
+        Cubo(raiz.transform, "Pared_Este_Norte", new Vector3(ancho, alto * 0.5f, puertaZ0 * 0.5f),
+            new Vector3(espesor, alto, puertaZ0), matPared);
+        Cubo(raiz.transform, "Dintel_Este", new Vector3(ancho, (puertaAlto + alto) * 0.5f, (puertaZ0 + puertaZ1) * 0.5f),
+            new Vector3(espesor, alto - puertaAlto, puertaZ1 - puertaZ0), matPared);
+        Instanciar(DirPrefabs + "/Puerta_Aula.prefab", raiz.transform, "Puerta_Aula", new Vector3(ancho, 0f, puertaZ0), 0f);
+
+        // 4 letrinas: frente +Z local del prefab pasa a +X (yaw 90), tanque
+        // pegado a la pared oeste (x=0,48 deja el fondo justo en la cara
+        // interior x=0,10).
+        float[] centrosLetrinas = { 1.0f, 2.4f, 3.8f, 5.2f };
+        for (int i = 0; i < centrosLetrinas.Length; i++)
+            Instanciar(DirPrefabs + "/Letrina.prefab", raiz.transform, "Letrina_" + (i + 1),
+                new Vector3(0.48f, 0f, centrosLetrinas[i]), 90f);
+
+        // 2 lavamanos contra la pared este, mirando al oeste (yaw -90: el
+        // grifo queda junto a la pared), con su espejo justo encima.
+        float[] centrosLavamanos = { 1.5f, 3.0f };
+        for (int i = 0; i < centrosLavamanos.Length; i++)
+        {
+            Instanciar(DirPrefabs + "/Lavamanos.prefab", raiz.transform, "Lavamanos_" + (i + 1),
+                new Vector3(4.66f, 0f, centrosLavamanos[i]), -90f);
+            Instanciar(DirPrefabs + "/Espejo.prefab", raiz.transform, "Espejo_" + (i + 1),
+                new Vector3(4.88f, 0f, centrosLavamanos[i]), -90f);
+        }
+
+        Guardar(raiz, "Bano");
     }
 
     // ---------- Prefabs extra para el proyecto ----------
