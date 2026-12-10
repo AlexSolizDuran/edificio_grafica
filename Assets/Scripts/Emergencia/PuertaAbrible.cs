@@ -17,11 +17,19 @@ public class PuertaAbrible : MonoBehaviour, IInteractuable
 
     float anguloActual;
     float anguloObjetivo;
+    float rotacionInicialY;
+
+    void Awake()
+    {
+        // Respeta la orientacion con la que se coloco el pivot (ej. -90 en
+        // la variante con puerta al sur); el giro se suma a ese yaw inicial.
+        rotacionInicialY = transform.localEulerAngles.y;
+    }
 
     void Update()
     {
         anguloActual = Mathf.MoveTowards(anguloActual, anguloObjetivo, velocidadRotacion * Time.deltaTime);
-        transform.localRotation = Quaternion.Euler(0f, anguloActual, 0f);
+        transform.localRotation = Quaternion.Euler(0f, rotacionInicialY + anguloActual, 0f);
     }
 
     public void AlternarPuerta()
