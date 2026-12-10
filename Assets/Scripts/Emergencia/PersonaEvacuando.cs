@@ -186,7 +186,7 @@ public class PersonaEvacuando : MonoBehaviour, IInteractuable
         Vector3 b = puntoEncuentro.position;
         float dx = a.x - b.x;
         float dz = a.z - b.z;
-        return dx * dx + dz * dz < 2.2f * 2.2f;
+        return dx * dx + dz * dz < 3.5f * 3.5f;
     }
 
     void MarcarSalvada()

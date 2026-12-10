@@ -23,6 +23,10 @@ public class GestorResultados : MonoBehaviour
 
     [Header("Llegada")]
     [SerializeField] float radioLlegada = 3f;
+    [Tooltip("Tiempo de gracia dentro del área segura esperando a que los rescatados alcancen a registrarse.")]
+    [SerializeField] float segundosEsperaRescates = 12f;
+
+    float tiempoEnPatio;
 
     public bool Terminado { get; private set; }
 
@@ -68,7 +72,23 @@ public class GestorResultados : MonoBehaviour
         Vector3 a = jugador.position;
         Vector3 b = puntoEncuentroPatio.position;
         float distanciaXZ = Mathf.Sqrt((a.x - b.x) * (a.x - b.x) + (a.z - b.z) * (a.z - b.z));
-        if (distanciaXZ <= radioLlegada)
+        if (distanciaXZ > radioLlegada)
+        {
+            tiempoEnPatio = 0f;
+            return;
+        }
+
+        // Adentro del área segura no se termina al instante: los rescatados
+        // vienen detrás del jugador y tardan unos segundos en registrarse.
+        var misiones = GestorMisiones.Instancia;
+        if (misiones != null && misiones.Rescatadas >= 3)
+        {
+            Terminar(true);
+            return;
+        }
+
+        tiempoEnPatio += Time.deltaTime;
+        if (tiempoEnPatio >= segundosEsperaRescates)
             Terminar(true);
     }
 

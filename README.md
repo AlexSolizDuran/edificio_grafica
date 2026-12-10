@@ -113,9 +113,9 @@ interior del aula.
 | Misión extra: cerrar puerta para frenar humo | `PuertaAbrible` con `esPuertaPrincipal`; `GestorMisiones.RegistrarPuertaCerrada()` → `HumoAmbiente.FrenarHumo()` |
 | Pantalla de resultados con tiempo, salvadas, misiones, éxito/fracaso y reinicio | `Assets/Scripts/Emergencia/GestorResultados.cs` |
 | Extintor recogible con `E`, raycast y partículas | `ExtintorRecogible`, `ExtintorJugador`; prefab `Assets/Prefabs/Extintor.prefab` |
-| Fuegos pequeños apagables y grandes no | `Fuego.RecibirChorro()` comprueba `TamanioFuego`; 4 pequeños y 2 grandes |
+| Fuegos pequeños apagables y grandes no | `Fuego.RecibirChorro()` comprueba `TamanioFuego`; 5 pequeños y 2 grandes. El de la puerta del baño del P1 bloquea la salida del herido hasta apagarlo: el extintor es necesario para ganar |
 | Duración ~8 s y recarga con `R` | `ExtintorJugador.capacidadMaxima = 8`, recarga con `R` |
-| Propagación del fuego y humo con temporizadores/corrutinas | `GestorEmergencia.SecuenciaPropagacion()` (igniciones a 0/5/20/35/50/65 s; el fuego del P4 va a los 0 s, al sonar la alarma) y `HumoAmbiente` |
+| Propagación del fuego y humo con temporizadores/corrutinas | `GestorEmergencia.SecuenciaPropagacion()` (igniciones a 0/5/20/35/50/65/80 s; el fuego del P4 va a los 0 s, al sonar la alarma) y `HumoAmbiente` |
 | Humo daña más de pie que agachado | `SaludJugador`: `danoHumoDePie = 2`, `danoHumoAgachado = 0.35` (quemadura al tocar fuego: 8/s durante 1 s); solo dentro del edificio |
 | Ruta bloqueada con `NavMeshObstacle` + carve y recálculo | `RutaBloqueada` en `(27, -3, 13)` activada a los 90 s; `GestorEmergencia.ActivarBloqueo()` espera el carve y llama `PersonaEvacuando.RefrescarDestino()` |
 | Señalización Shader Graph por estado | 10 `SenalSalida` con `SenalSalidaEstado` (`_Estado`: normal, emergencia, bloqueada); `Assets/Shaders` |
@@ -149,7 +149,7 @@ interior del aula.
 Se ejecutó una prueba en **Play Mode** que acelera la emergencia y valida la cadena
 completa. Resultado: **26/26 comprobaciones OK** (`PRUEBA_AUTOMATICA PASS`):
 
-- alarma y propagación de los 6 fuegos;
+- alarma y propagación de los 7 fuegos;
 - humo activo, 15 luces de emergencia y señal en rojo;
 - bloqueo de ruta a tiempo;
 - extintor apaga fuego pequeño y no apaga fuego grande;

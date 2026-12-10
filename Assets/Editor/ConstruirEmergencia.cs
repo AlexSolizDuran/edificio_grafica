@@ -5,7 +5,7 @@ using UnityEngine;
 using UnityEngine.AI;
 
 // Paso 2b: puesta en escena de la emergencia en ficct_v1.
-//  - 6 fuegos (3 pequeños, 2 grandes y 1 foco en el arranque de escaleras).
+//  - 7 fuegos (5 pequeños y 2 grandes).
 //  - 3 extintores recogibles.
 //  - Escombro que bloquea la ruta principal a los 90 s.
 //  - 10 señales de salida con Shader Graph.
@@ -110,6 +110,10 @@ public static class ConstruirEmergencia
             CrearFuego(raizFuegos.transform, "Fuego_P2_AulaOeste",   new Vector3(20.7f, Y_P2, -1.4f),  TamanioFuego.Grande, 2.1f),
             CrearFuego(raizFuegos.transform, "Fuego_PB_Escalera",    new Vector3(25.7f, Y_PB, -20.8f), TamanioFuego.Pequeno, 1.4f),
             CrearFuego(raizFuegos.transform, "Fuego_P1_Oficina",     new Vector3(22.5f, Y_P1, -27.0f), TamanioFuego.Pequeno, 1.6f),
+            // Tapona la puerta del baño del P1 (herido en (23.4,0,20)): su
+            // obstáculo recorta la salida y el rescatado no puede salir
+            // hasta que el jugador lo apaga con el extintor.
+            CrearFuego(raizFuegos.transform, "Fuego_P1_Bano_Puerta", new Vector3(24.6f, Y_P1, 17.3f), TamanioFuego.Pequeno, 1.5f),
             CrearFuego(raizFuegos.transform, "Fuego_P3_AulaEste",    new Vector3(33.4f, Y_P3, -18.4f), TamanioFuego.Grande, 2.1f),
         };
 
@@ -210,8 +214,8 @@ public static class ConstruirEmergencia
 
         // Segundos tras la alarma, en el mismo orden que la lista de fuegos:
         // P4_Cómputo 0 (al sonar la alarma), P2_Oficina 5, P2_AulaOeste 20,
-        // PB_Escalera 35, P1_Oficina 50, P3_AulaEste 65.
-        var igniciones = new[] { 0f, 5f, 20f, 35f, 50f, 65f };
+        // PB_Escalera 35, P1_Oficina 50, P1_Bano 65, P3_AulaEste 80.
+        var igniciones = new[] { 0f, 5f, 20f, 35f, 50f, 65f, 80f };
         var prop = soGestor.FindProperty("propagacion");
         prop.arraySize = fuegos.Count;
         for (int i = 0; i < fuegos.Count; i++)
@@ -280,7 +284,7 @@ public static class ConstruirEmergencia
             if (so.FindProperty("obstaculo").objectReferenceValue != null) conObstaculo++;
         }
         d += $"fuegos={fuegos.Length}(p{pequenos}/g{grandes}) obs={conObstaculo} ";
-        if (fuegos.Length != 6 || pequenos != 4 || grandes != 2 || conObstaculo != 6) ok = false;
+        if (fuegos.Length != 7 || pequenos != 5 || grandes != 2 || conObstaculo != 7) ok = false;
 
         var extintores = Object.FindObjectsByType<ExtintorRecogible>(FindObjectsInactive.Include, FindObjectsSortMode.None);
         d += $"extintores={extintores.Length} ";
@@ -305,7 +309,7 @@ public static class ConstruirEmergencia
                 refsFuego = false;
         var rutaRef = soGestor.FindProperty("rutaBloqueada").objectReferenceValue;
         d += $"propagacion={prop} refsFuego={refsFuego} rutaRef={(rutaRef != null)} ";
-        if (prop != 6 || !refsFuego || rutaRef == null) ok = false;
+        if (prop != 7 || !refsFuego || rutaRef == null) ok = false;
 
         var lucesAlarma = emergencia.transform.Find("LucesAlarma").GetComponent<LucesAlarma>();
         var soLuces = new SerializedObject(lucesAlarma);
