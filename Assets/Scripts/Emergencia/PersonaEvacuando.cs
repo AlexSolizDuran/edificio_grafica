@@ -47,6 +47,11 @@ public class PersonaEvacuando : MonoBehaviour, IInteractuable
     void Awake()
     {
         agente = GetComponent<NavMeshAgent>();
+        // El collider es solo para el raycast de interacción (E): como
+        // trigger nunca empuja al jugador (CharacterController) cuando la
+        // persona lo sigue de cerca.
+        foreach (var col in GetComponentsInChildren<Collider>(true))
+            col.isTrigger = true;
         if (cuerpo != null)
             posicionCuerpo = cuerpo.localPosition;
 
@@ -162,7 +167,14 @@ public class PersonaEvacuando : MonoBehaviour, IInteractuable
         }
 
         if (objetivoSeguir != null)
-            agente.SetDestination(objetivoSeguir.position);
+        {
+            // Zona muerta: cerca del jugador se detiene en vez de redestinar
+            // a su posición cada 0.25 s y pisarle los talones.
+            float distancia = Vector3.Distance(transform.position, objetivoSeguir.position);
+            agente.isStopped = distancia < 1.0f;
+            if (!agente.isStopped)
+                agente.SetDestination(objetivoSeguir.position);
+        }
         temporizadorSeguir = 0.25f;
     }
 
@@ -245,7 +257,11 @@ public class PersonaEvacuando : MonoBehaviour, IInteractuable
             }
             estado = EstadoPersona.SiguiendoJugador;
             if (agente != null)
+            {
                 agente.isStopped = false;
+                // Se detiene a 0.9 m del jugador, no encima de él.
+                agente.stoppingDistance = 0.9f;
+            }
             temporizadorSeguir = 0f;
         }
         else if (tipoPersona == TipoPersona.Desorientada && estado == EstadoPersona.CaminandoCirculos)
