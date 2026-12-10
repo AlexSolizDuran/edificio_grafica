@@ -54,6 +54,7 @@ public static class CrearPrefabsProyecto
         CrearPuertaExtintorYVarios();
         CrearMesaLaboratorio();
         CrearMesaGrande();
+        CrearMesaConSilla();
         CrearComputadora();
         CrearLetrina();
         CrearLavamanos();
@@ -102,6 +103,19 @@ public static class CrearPrefabsProyecto
         AssetDatabase.SaveAssets();
         AssetDatabase.Refresh();
         Debug.Log("PREFABS_CREADOS Mesa_Grande regenerada.");
+    }
+
+    // Regenera SOLO el conjunto mesa+silla. Batch:
+    // -executeMethod CrearPrefabsProyecto.CrearSoloMesaConSilla
+    public static void CrearSoloMesaConSilla()
+    {
+        capaEscenario = LayerMask.NameToLayer("Escenario");
+        capaInteractuable = LayerMask.NameToLayer("Interactuable");
+        CrearMateriales();
+        CrearMesaConSilla();
+        AssetDatabase.SaveAssets();
+        AssetDatabase.Refresh();
+        Debug.Log("PREFABS_CREADOS MesaConSilla regenerada.");
     }
 
     // ---------- Materiales ----------
@@ -501,6 +515,17 @@ public static class CrearPrefabsProyecto
             Cubo(raiz.transform, sx < 0f ? "LateralOeste" : "LateralEste", new Vector3(sx, 0.36f, 0f), new Vector3(0.08f, 0.72f, 1.0f), matMadera);
         Cubo(raiz.transform, "Travesano", new Vector3(0f, 0.25f, 0f), new Vector3(2.0f, 0.08f, 0.08f), matMadera, conCollider: false);
         Guardar(raiz, "Mesa_Grande");
+    }
+
+    // Conjunto mesa + silla para aulas: escritorio centrado en el origen y
+    // silla 0,55 m atras (+Z), mirando hacia el escritorio (rotada 180).
+    // El alumno se sienta mirando hacia -Z local.
+    static void CrearMesaConSilla()
+    {
+        var raiz = Nodo(null, "MesaConSilla", Vector3.zero, Vector3.zero, capaEscenario);
+        Instanciar(DirPrefabs + "/Escritorio.prefab", raiz.transform, "Escritorio", Vector3.zero, 0f);
+        Instanciar(DirPrefabs + "/Silla.prefab", raiz.transform, "Silla", new Vector3(0f, 0f, 0.55f), 180f);
+        Guardar(raiz, "MesaConSilla");
     }
 
     // Origen: superficie del escritorio/mesa (y=0 sobre el tablero).
