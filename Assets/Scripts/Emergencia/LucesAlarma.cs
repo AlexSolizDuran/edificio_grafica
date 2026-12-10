@@ -4,6 +4,9 @@ using UnityEngine;
 public class LucesAlarma : MonoBehaviour
 {
     [SerializeField] Light[] luces;
+    [Header("Iluminación de emergencia")]
+    [SerializeField] Light[] lucesNormales;
+    [SerializeField] Light[] lucesEmergencia;
     [SerializeField] Light sol;
     [SerializeField] float intensidadMaxima = 4f;
     [SerializeField] float velocidad = 2f;
@@ -31,6 +34,22 @@ public class LucesAlarma : MonoBehaviour
         foreach (Light luz in luces)
         {
             luz.enabled = true;
+        }
+
+        // Se cortan las luces normales y quedan solo las de emergencia.
+        if (lucesNormales != null)
+        {
+            foreach (Light luz in lucesNormales)
+            {
+                if (luz != null) luz.enabled = false;
+            }
+        }
+        if (lucesEmergencia != null)
+        {
+            foreach (Light luz in lucesEmergencia)
+            {
+                if (luz != null) luz.enabled = true;
+            }
         }
     }
 

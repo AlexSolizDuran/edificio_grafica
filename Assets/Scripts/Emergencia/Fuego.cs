@@ -1,7 +1,10 @@
 using UnityEngine;
- 
-// Un foco de fuego. Está apagado hasta que empieza la emergencia.
-// Encendido, quema al jugador que entra en su zona.
+
+public enum TamanioFuego { Pequeno, Grande }
+
+// Un foco de fuego. Está apagado hasta que se enciende (por el GestorEmergencia
+// en su tiempo programado). Quema al jugador que entra en su zona.
+// Los fuegos pequeños se apagan con el extintor; los grandes, no.
 public class Fuego : MonoBehaviour
 {
     [Header("Partes del fuego")]
@@ -9,62 +12,99 @@ public class Fuego : MonoBehaviour
     [SerializeField] ParticleSystem humo;
     [SerializeField] Light luz;
     [SerializeField] AudioSource sonido;
- 
+
     [Header("Luz")]
     [SerializeField] float intensidadLuz = 3f;
     [SerializeField] float velocidadParpadeo = 8f;
- 
+
+    [Header("Apagado con extintor")]
+    [SerializeField] TamanioFuego tamanio = TamanioFuego.Pequeno;
+    [SerializeField] float vidaFuego = 100f;
+    [SerializeField] float danoPorSegundoChorro = 60f;
+
     bool encendido;
-    SaludJugador jugadorDentro;   // el jugador, mientras esté dentro de la zona del fuego
- 
+    float vidaActual;
+    SaludJugador jugadorDentro;
+
+    public bool Encendido => encendido;
+    public bool EsGrande => tamanio == TamanioFuego.Grande;
+
     void Awake()
     {
-        luz.enabled = false;
+        if (luz != null)
+            luz.enabled = false;
+        vidaActual = vidaFuego;
     }
- 
-    // La llama el evento "Al Iniciar Emergencia" del GestorEmergencia.
+
     public void Encender()
     {
+        if (encendido)
+            return;
+
         encendido = true;
-        llamas.Play();
-        humo.Play();
-        luz.enabled = true;
-        sonido.Play();
+        vidaActual = vidaFuego;
+        if (llamas != null) llamas.Play();
+        if (humo != null) humo.Play();
+        if (luz != null) luz.enabled = true;
+        if (sonido != null) sonido.Play();
     }
- 
+
+    // Detiene llamas, humo, luz y sonido. Lo usa el extintor en fuegos pequeños.
+    public void Apagar()
+    {
+        if (!encendido)
+            return;
+
+        encendido = false;
+        if (llamas != null) llamas.Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear);
+        if (humo != null) humo.Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear);
+        if (luz != null) luz.enabled = false;
+        if (sonido != null) sonido.Stop();
+        jugadorDentro = null;
+    }
+
+    // Recibe el chorro del extintor durante dt segundos.
+    // Devuelve true si el chorro surte efecto (fuego pequeño encendido).
+    public bool RecibirChorro(float dt)
+    {
+        if (!encendido || tamanio == TamanioFuego.Grande)
+            return false;
+
+        vidaActual -= danoPorSegundoChorro * dt;
+        if (vidaActual <= 0f)
+            Apagar();
+        return true;
+    }
+
     void Update()
     {
         if (!encendido)
-        {
             return;
-        }
- 
-        // PerlinNoise da números entre 0 y 1 que cambian suave: la luz titila como una llama.
-        float ruido = Mathf.PerlinNoise(Time.time * velocidadParpadeo, 0f);
-        luz.intensity = intensidadLuz * (0.6f + 0.4f * ruido);
- 
-        // Mientras el jugador siga dentro, lo mantiene en llamas.
-        if (jugadorDentro != null)
+
+        if (luz != null)
         {
-            jugadorDentro.Prender();
+            float ruido = Mathf.PerlinNoise(Time.time * velocidadParpadeo, 0f);
+            luz.intensity = intensidadLuz * (0.6f + 0.4f * ruido);
         }
+
+        if (jugadorDentro != null)
+            jugadorDentro.Prender();
     }
- 
-    // Unity llama a estas dos funciones cuando algo entra o sale del Box Collider con Is Trigger.
+
     void OnTriggerEnter(Collider otro)
     {
         SaludJugador salud = otro.GetComponent<SaludJugador>();
         if (salud != null)
         {
             jugadorDentro = salud;
+            if (encendido)
+                salud.Prender();
         }
     }
- 
+
     void OnTriggerExit(Collider otro)
     {
         if (otro.GetComponent<SaludJugador>() != null)
-        {
             jugadorDentro = null;
-        }
     }
 }

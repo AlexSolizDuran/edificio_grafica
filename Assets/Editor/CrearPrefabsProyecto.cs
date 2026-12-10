@@ -17,12 +17,13 @@ public static class CrearPrefabsProyecto
 {
     const string DirPrefabs = "Assets/Prefabs";
     const string DirMateriales = "Assets/Materiales";
+    const string DirShaders = "Assets/Shaders";
 
     static int capaEscenario;
     static int capaInteractuable;
 
-    static Material matMadera, matPizarra, matMetal, matPantalla, matDerrumbe, matLuzEmergencia, matPersonaHerida;
-    static Material matParedExistente, matSalidaExistente, matPisoExistente;
+    static Material matMadera, matPizarra, matMetal, matPantalla, matDerrumbe, matLuzEmergencia, matPersonaHerida, matPersonaDesorientada;
+    static Material matParedExistente, matSalidaExistente, matPisoExistente, matSenalSalida;
 
     [MenuItem("Herramientas/FICCT/Crear prefabs del proyecto")]
     public static void CrearTodo()
@@ -46,6 +47,7 @@ public static class CrearPrefabsProyecto
         CrearLuzEmergencia();
         CrearPuntoEncuentro();
         CrearPersonaRescatable();
+        CrearPersonaDesorientada();
         CrearAula();
         CrearLaboratorio();
 
@@ -65,10 +67,39 @@ public static class CrearPrefabsProyecto
         matDerrumbe = MaterialNuevo("Mat_Derrumbe", new Color(0.38f, 0.35f, 0.31f));
         matLuzEmergencia = MaterialNuevo("Mat_LuzEmergencia", new Color(0.8f, 0.05f, 0.05f), new Color(1f, 0.05f, 0.05f) * 2f);
         matPersonaHerida = MaterialNuevo("Mat_PersonaHerida", new Color(1f, 0.42f, 0.10f));
+        matPersonaDesorientada = MaterialNuevo("Mat_PersonaDesorientada", new Color(0.92f, 0.78f, 0.18f));
+
+        CrearMaterialSenal();
 
         matParedExistente = AssetDatabase.LoadAssetAtPath<Material>(DirMateriales + "/Mat_Pared.mat");
         matSalidaExistente = AssetDatabase.LoadAssetAtPath<Material>(DirMateriales + "/Mat_Salida.mat");
         matPisoExistente = AssetDatabase.LoadAssetAtPath<Material>(DirMateriales + "/Mat_Piso.mat");
+    }
+
+    // Material de las señales de salida desde el Shader Graph SenalSalida.
+    // Propiedad _Estado: 0 normal, 1 emergencia, 2 bloqueada.
+    static void CrearMaterialSenal()
+    {
+        string rutaShader = DirShaders + "/SenalSalida.shadergraph";
+        string rutaMat = DirMateriales + "/Mat_SenalSalida.mat";
+        var shader = AssetDatabase.LoadAssetAtPath<Shader>(rutaShader);
+        if (shader == null)
+        {
+            Debug.LogError("No se encontro el shader de senal en " + rutaShader);
+            return;
+        }
+        var existente = AssetDatabase.LoadAssetAtPath<Material>(rutaMat);
+        if (existente != null)
+        {
+            matSenalSalida = existente;
+            return;
+        }
+        var mat = new Material(shader);
+        mat.name = "Mat_SenalSalida";
+        if (mat.HasProperty("_Estado"))
+            mat.SetFloat("_Estado", 0f);
+        AssetDatabase.CreateAsset(mat, rutaMat);
+        matSenalSalida = mat;
     }
 
     static Material MaterialNuevo(string nombre, Color color, Color? emision = null)
@@ -325,6 +356,7 @@ public static class CrearPrefabsProyecto
     static void CrearExtintor()
     {
         var raiz = Nodo(null, "Extintor", Vector3.zero, Vector3.zero, capaInteractuable);
+        raiz.AddComponent<ExtintorRecogible>();
         var cuerpo = Cilindro(raiz.transform, "Cuerpo", new Vector3(0f, 0.28f, 0f), 0.09f, 0.45f, matLuzEmergencia, capa: capaInteractuable);
         cuerpo.GetComponent<Collider>().isTrigger = true;
         Cilindro(raiz.transform, "Cuello", new Vector3(0f, 0.54f, 0f), 0.035f, 0.09f, matMetal, conCollider: false, capa: capaInteractuable);
@@ -356,8 +388,9 @@ public static class CrearPrefabsProyecto
     static void CrearSenalSalida()
     {
         var raiz = Nodo(null, "SenalSalida", Vector3.zero, Vector3.zero, capaEscenario);
+        raiz.AddComponent<SenalSalidaEstado>();
         Cubo(raiz.transform, "Caja", new Vector3(0f, 0f, -0.012f), new Vector3(1.3f, 0.5f, 0.04f), matMetal, conCollider: false);
-        Cubo(raiz.transform, "Panel", new Vector3(0f, 0f, 0.015f), new Vector3(1.2f, 0.4f, 0.05f), matSalidaExistente, conCollider: false);
+        Cubo(raiz.transform, "Panel", new Vector3(0f, 0f, 0.015f), new Vector3(1.2f, 0.4f, 0.05f), matSenalSalida != null ? matSenalSalida : matSalidaExistente, conCollider: false);
         Guardar(raiz, "SenalSalida");
     }
 
@@ -388,13 +421,30 @@ public static class CrearPrefabsProyecto
 
     static void CrearPersonaRescatable()
     {
+        CrearVariantePersona("Persona_Rescatable", matPersonaHerida, TipoPersona.Rescatable);
+    }
+
+    static void CrearPersonaDesorientada()
+    {
+        CrearVariantePersona("Persona_Desorientada", matPersonaDesorientada, TipoPersona.Desorientada);
+    }
+
+    static void CrearVariantePersona(string nombre, Material mat, TipoPersona tipo)
+    {
         var asset = AssetDatabase.LoadAssetAtPath<GameObject>(DirPrefabs + "/Persona.prefab");
         if (asset == null) { Debug.LogError("Falta Persona.prefab"); return; }
         var inst = PrefabUtility.InstantiatePrefab(asset) as GameObject;
-        inst.name = "Persona_Rescatable";
+        inst.name = nombre;
         inst.transform.localPosition = Vector3.zero;
         foreach (var rend in inst.GetComponentsInChildren<Renderer>(true))
-            rend.sharedMaterial = matPersonaHerida;
-        Guardar(inst, "Persona_Rescatable");
+            rend.sharedMaterial = mat;
+        var script = inst.GetComponent<PersonaEvacuando>();
+        if (script != null)
+        {
+            var so = new SerializedObject(script);
+            so.FindProperty("tipoPersona").enumValueIndex = (int)tipo;
+            so.ApplyModifiedProperties();
+        }
+        Guardar(inst, nombre);
     }
 }

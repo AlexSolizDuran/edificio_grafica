@@ -3,12 +3,17 @@ using UnityEngine;
 // Puerta con bisagra en el pivot del prefab.
 // La hoja cuelga del borde inicial (+Z local) y al abrir gira hacia el
 // interior del aula (-X local), con la bisagra pegada al lado de la pared.
-public class PuertaAbrible : MonoBehaviour
+// Interactuable con E a traves de InteractuadorJugador.
+public class PuertaAbrible : MonoBehaviour, IInteractuable
 {
     [SerializeField] float anguloAbierta = -95f;
     [SerializeField] float velocidadRotacion = 160f;
 
+    [Header("Misión: puerta de salida")]
+    [SerializeField] bool esPuertaPrincipal;
+
     public bool EstaAbierta { get; private set; }
+    public bool EsPuertaPrincipal => esPuertaPrincipal;
 
     float anguloActual;
     float anguloObjetivo;
@@ -34,5 +39,13 @@ public class PuertaAbrible : MonoBehaviour
     {
         EstaAbierta = false;
         anguloObjetivo = 0f;
+        if (esPuertaPrincipal && GestorMisiones.Instancia != null)
+            GestorMisiones.Instancia.RegistrarPuertaCerrada();
     }
+
+    // --- IInteractuable ---
+
+    public bool PuedeInteractuar() => true;
+    public string TextoPrompt => EstaAbierta ? "E: Cerrar puerta" : "E: Abrir puerta";
+    public void Interactuar() => AlternarPuerta();
 }

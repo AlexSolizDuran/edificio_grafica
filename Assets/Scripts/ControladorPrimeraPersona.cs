@@ -20,13 +20,30 @@ public class ControladorPrimeraPersona : MonoBehaviour
     [SerializeField] float sensibilidad = 0.12f;
     [SerializeField] float limiteVertical = 85f;
 
+    [Header("Agacharse (mantener C)")]
+    [SerializeField] float factorVelocidadAgachado = 0.5f;
+    [SerializeField] float alturaCamaraAgachado = 0.85f;
+    [SerializeField] float alturaControladorAgachado = 1.1f;
+
+    public bool EstaAgachado { get; private set; }
+
     CharacterController controlador;
     float velocidadVertical;
     float giroVertical;
+    float alturaCamaraInicial = 1.6f;
+    float alturaControladorInicial = 2f;
+    float centroControladorInicial = 1f;
 
     void Awake()
     {
         controlador = GetComponent<CharacterController>();
+        if (controlador != null)
+        {
+            alturaControladorInicial = controlador.height;
+            centroControladorInicial = controlador.center.y;
+        }
+        if (camara != null)
+            alturaCamaraInicial = camara.localPosition.y;
     }
 
     void OnEnable()
@@ -60,10 +77,37 @@ public class ControladorPrimeraPersona : MonoBehaviour
         camara.localRotation = Quaternion.Euler(giroVertical, 0f, 0f);
     }
 
+    void ActualizarAgachado()
+    {
+        EstaAgachado = Keyboard.current != null && Keyboard.current.cKey.isPressed;
+
+        float alturaObjetivo = EstaAgachado ? alturaCamaraAgachado : alturaCamaraInicial;
+        if (camara != null)
+        {
+            Vector3 pos = camara.localPosition;
+            pos.y = Mathf.MoveTowards(pos.y, alturaObjetivo, 5f * Time.deltaTime);
+            camara.localPosition = pos;
+        }
+
+        if (controlador != null)
+        {
+            float altoObjetivo = EstaAgachado ? alturaControladorAgachado : alturaControladorInicial;
+            float centroObjetivo = EstaAgachado ? altoObjetivo * 0.5f : centroControladorInicial;
+            controlador.height = Mathf.MoveTowards(controlador.height, altoObjetivo, 5f * Time.deltaTime);
+            Vector3 centro = controlador.center;
+            centro.y = Mathf.MoveTowards(centro.y, centroObjetivo, 5f * Time.deltaTime);
+            controlador.center = centro;
+        }
+    }
+
     void Mover()
     {
+        ActualizarAgachado();
+
         Vector2 entrada = accionMover.action.ReadValue<Vector2>();
         float velocidad = accionCorrer.action.IsPressed() ? velocidadCorrer : velocidadCaminar;
+        if (EstaAgachado)
+            velocidad *= factorVelocidadAgachado;
 
         // Convierte la tecla pulsada en una dirección según hacia dónde mira el jugador.
         Vector3 direccion = transform.right * entrada.x + transform.forward * entrada.y;

@@ -8,6 +8,16 @@ public class HumoAmbiente : MonoBehaviour
     [SerializeField] float segundosHastaMaximo = 30;
 
     bool activo;
+    float factorVelocidad = 1f;
+
+    public float DensidadMaxima => densidadMaxima;
+    public float DensidadActual => RenderSettings.fogDensity;
+
+    // Al cerrar la puerta de salida, el humo se frena (crece mas lento).
+    public void FrenarHumo()
+    {
+        factorVelocidad = 0.35f;
+    }
 
     public void Activar()
     {
@@ -25,7 +35,7 @@ public class HumoAmbiente : MonoBehaviour
             return;
         }
 
-        float paso = densidadMaxima / segundosHastaMaximo * Time.deltaTime;
+        float paso = densidadMaxima / segundosHastaMaximo * factorVelocidad * Time.deltaTime;
         RenderSettings.fogDensity = Mathf.MoveTowards(RenderSettings.fogDensity, densidadMaxima, paso);
     }
 }
