@@ -146,10 +146,45 @@ public static class ConstruirPersonas
         }
 
         Normales(Y_PB, rutasPB, 7, "PB");
-        Normales(Y_P1, rutasP1, 5, "P1");
-        Normales(Y_P2, rutasP2, 4, "P2");
-        Normales(Y_P3, rutasP3, 7, "P3");
-        Normales(Y_P4, rutasP4, 5, "P4");
+        Normales(Y_P1, rutasP1, 3, "P1");
+        Normales(Y_P2, rutasP2, 2, "P2");
+        Normales(Y_P3, rutasP3, 3, "P3");
+        Normales(Y_P4, rutasP4, 1, "P4");
+
+        // Personas visibles dentro de las aulas comunes: patrullan el pasillo
+        // central del aula antes de la alarma y evacúan al sonar. Las rutas
+        // van por el eje libre de 2.4 m, lejos de mesas y puertas.
+        void PersonasEnAulas(float y, string piso)
+        {
+            var rutaEste = CrearRuta(rutas.transform, $"Ruta_{piso}_AulaEste", y,
+                new Vector2(31.5f, 1.4f), new Vector2(31.5f, 3.8f), new Vector2(31.5f, 6.2f));
+            var rutaOeste = CrearRuta(rutas.transform, $"Ruta_{piso}_AulaOeste", y,
+                new Vector2(22.5f, -2.4f), new Vector2(22.5f, -4.8f), new Vector2(22.5f, -7.2f));
+
+            personas.Add(CrearPersona(raiz, "Assets/Prefabs/Persona.prefab", $"Persona_{piso}_AulaEste_1",
+                new Vector3(31.5f, y, 2.3f), Pt, rutaEste, 1.30f, 2.5f));
+            personas.Add(CrearPersona(raiz, "Assets/Prefabs/Persona.prefab", $"Persona_{piso}_AulaEste_2",
+                new Vector3(31.5f, y, 4.9f), Pt, rutaEste, 1.85f, 1.5f));
+            personas.Add(CrearPersona(raiz, "Assets/Prefabs/Persona.prefab", $"Persona_{piso}_AulaOeste_1",
+                new Vector3(22.5f, y, -3.1f), Pt, rutaOeste, 1.15f, 3.5f));
+            personas.Add(CrearPersona(raiz, "Assets/Prefabs/Persona.prefab", $"Persona_{piso}_AulaOeste_2",
+                new Vector3(22.5f, y, -5.9f), Pt, rutaOeste, 2.05f, 2.0f));
+        }
+
+        PersonasEnAulas(Y_P1, "P1");
+        PersonasEnAulas(Y_P2, "P2");
+        PersonasEnAulas(Y_P3, "P3");
+        PersonasEnAulas(Y_P4, "P4");
+
+        // Dos personas dentro del Aula Grande del P4 (el aula inicial).
+        var rutaGrandeOeste = CrearRuta(rutas.transform, "Ruta_P4_AulaGrandeOeste", Y_P4,
+            new Vector2(23.0f, -30.5f), new Vector2(24.2f, -28.6f), new Vector2(22.4f, -31.8f));
+        var rutaGrandeEste = CrearRuta(rutas.transform, "Ruta_P4_AulaGrandeEste", Y_P4,
+            new Vector2(31.0f, -30.5f), new Vector2(30.0f, -28.6f), new Vector2(31.6f, -31.8f));
+        personas.Add(CrearPersona(raiz, "Assets/Prefabs/Persona.prefab", "Persona_P4_AulaGrande_1",
+            new Vector3(23.2f, Y_P4, -29.8f), Pt, rutaGrandeOeste, 1.40f, 3f));
+        personas.Add(CrearPersona(raiz, "Assets/Prefabs/Persona.prefab", "Persona_P4_AulaGrande_2",
+            new Vector3(31.2f, Y_P4, -30.0f), Pt, rutaGrandeEste, 1.70f, 2f));
 
         // Heridos rescatables.
         personas.Add(CrearPersona(raiz, "Assets/Prefabs/Persona_Rescatable.prefab", "Herido_P1_Bano",
@@ -226,8 +261,8 @@ public static class ConstruirPersonas
         d.Append($"conRuta={conRuta} sinPunto={sinPunto} agentes={agentes} ");
         d.Append("pisos=" + string.Join(",", porPiso) + " ");
         if (sinNavMesh.Count > 0) d.Append("sinNavMesh=" + string.Join(";", sinNavMesh) + " ");
-        if (personas.Length != 32 || rescatables != 3 || desorientadas != 1 || normales != 28
-            || conRuta != 28 || sinPunto != 0 || agentes != 32 || sinNavMesh.Count > 0) ok = false;
+        if (personas.Length != 38 || rescatables != 3 || desorientadas != 1 || normales != 34
+            || conRuta != 34 || sinPunto != 0 || agentes != 38 || sinNavMesh.Count > 0) ok = false;
         foreach (var piso in new[] { "PB", "P1", "P2", "P3", "P4" })
             if (!porPiso.ContainsKey(piso) || porPiso[piso] < 5) { ok = false; d.Append($"pisoFlojo:{piso} "); }
 
@@ -249,6 +284,43 @@ public static class ConstruirPersonas
         }
         d.Append($"rutasOk={rutasOk}/{personas.Length} ");
         if (rutasOk < personas.Length - 1) { ok = false; d.Append("fallos=" + string.Join(";", fallos) + " "); }
+
+        // Personas dentro de aulas: deben verse patrullando en las aulas comunes
+        // y en el Aula Grande antes de la alarma.
+        int enAulas = 0;
+        foreach (var p in personas)
+        {
+            var pos = p.transform.position;
+            bool dentro = false;
+            foreach (var nombrePiso in new[] { "PISO1", "PISO2", "PISO3", "PISO4" })
+            {
+                var piso = GameObject.Find(nombrePiso);
+                if (piso == null) continue;
+                foreach (Transform h in piso.transform)
+                {
+                    string pf = PrefabUtility.GetPrefabAssetPathOfNearestInstanceRoot(h.gameObject);
+                    if (pf != "Assets/Prefabs/Aula.prefab" && pf != "Assets/Prefabs/Aula_PizarraNorte.prefab") continue;
+                    var pr = h.Find("Piso");
+                    var r = pr != null ? pr.GetComponent<Renderer>() : null;
+                    if (r == null) continue;
+                    var b = r.bounds;
+                    if (pos.x >= b.min.x && pos.x <= b.max.x && pos.z >= b.min.z && pos.z <= b.max.z
+                        && Mathf.Abs(pos.y - b.max.y) < 0.5f) dentro = true;
+                }
+                foreach (Transform h in piso.transform)
+                {
+                    if (!h.name.StartsWith("Piso_AulaGrande_")) continue;
+                    var r = h.GetComponent<Renderer>();
+                    if (r == null) continue;
+                    var b = r.bounds;
+                    if (pos.x >= b.min.x && pos.x <= b.max.x && pos.z >= b.min.z && pos.z <= b.max.z
+                        && Mathf.Abs(pos.y - b.max.y) < 0.5f) dentro = true;
+                }
+            }
+            if (dentro) enAulas++;
+        }
+        d.Append($"enAulas={enAulas} ");
+        if (enAulas < 18) ok = false;
 
         // Cobertura por piso y salida de emergencia del este.
         NavMeshHit muestra;

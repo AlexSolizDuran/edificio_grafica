@@ -47,6 +47,13 @@ public static class ConstruirEmergencia
         so.FindProperty("escalaFinal").floatValue = escalaFinal;
         so.FindProperty("obstaculo").objectReferenceValue = go.GetComponent<NavMeshObstacle>();
         so.ApplyModifiedPropertiesWithoutUndo();
+        // El fuego no debe recortar el NavMesh al hornear: su obstáculo se
+        // activa solo cuando se enciende. Todo el prefab va a la capa
+        // interactuable para que tampoco aporte geometría al bake.
+        var obstaculo = go.GetComponent<NavMeshObstacle>();
+        if (obstaculo != null) obstaculo.enabled = false;
+        foreach (var tr in go.GetComponentsInChildren<Transform>(true))
+            tr.gameObject.layer = CapaInteractuable;
         return go;
     }
 
@@ -92,11 +99,11 @@ public static class ConstruirEmergencia
         var fuegos = new List<GameObject>
         {
             CrearFuego(raizFuegos.transform, "Fuego_P2_Oficina_Mision", new Vector3(31.5f, Y_P2, -27.0f), TamanioFuego.Pequeno, 1.5f),
-            CrearFuego(raizFuegos.transform, "Fuego_P2_AulaOeste",   new Vector3(22.5f, Y_P2, -5.5f),  TamanioFuego.Grande, 2.1f),
+            CrearFuego(raizFuegos.transform, "Fuego_P2_AulaOeste",   new Vector3(20.7f, Y_P2, -1.4f),  TamanioFuego.Grande, 2.1f),
             CrearFuego(raizFuegos.transform, "Fuego_PB_Escalera",    new Vector3(25.7f, Y_PB, -20.8f), TamanioFuego.Pequeno, 1.4f),
             CrearFuego(raizFuegos.transform, "Fuego_P1_Oficina",     new Vector3(22.5f, Y_P1, -27.0f), TamanioFuego.Pequeno, 1.6f),
-            CrearFuego(raizFuegos.transform, "Fuego_P3_AulaEste",    new Vector3(31.5f, Y_P3, -14.5f), TamanioFuego.Grande, 2.1f),
-            CrearFuego(raizFuegos.transform, "Fuego_P4_AulaComputo", new Vector3(31.5f, Y_P4, 3.5f),   TamanioFuego.Pequeno, 1.7f),
+            CrearFuego(raizFuegos.transform, "Fuego_P3_AulaEste",    new Vector3(33.4f, Y_P3, -18.4f), TamanioFuego.Grande, 2.1f),
+            CrearFuego(raizFuegos.transform, "Fuego_P4_AulaComputo", new Vector3(33.5f, Y_P4, -0.2f),  TamanioFuego.Pequeno, 1.7f),
         };
 
         // ---------- EXTINTORES ----------

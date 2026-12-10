@@ -71,7 +71,23 @@ Abrir `Builds/Windows/SimulacroFICCT.exe`. No requiere Unity.
 - **PISO 4 (y = 9):** aula grande, laboratorio de cómputo, pasillo y escalera.
 - **Patio (exterior sur/este):** punto de encuentro del simulacro.
 
-El jugador inicia en el aula grande del **P4**, en `(32.5, 9, -33)`.
+El jugador inicia en el aula grande del **P4**, en `(32.5, 9, -33)`, mirando hacia el
+interior del aula.
+
+### Aulas y accesibilidad
+
+- Cada aula común tiene **8 conjuntos de mesa + silla** (por debajo del máximo de 10),
+  distribuidos en dos columnas junto a los muros. Queda un **pasillo central de 1.65 m a
+  1.85 m**, una zona de entrada libre de 1.5 m y el ancho de puerta completo.
+- El **Aula Grande del P4** se redujo de 60 a **10 sillas**, pegadas a las paredes
+  exteriores, para dejar el resto del salón libre.
+- Los fuegos de las aulas se ubican junto a muros/esquinas, no en los pasillos, para no
+  bloquear la evacuación.
+- En cada piso hay **4 personas patrullando dentro de dos aulas comunes** (aula este y
+  aula oeste) y **2 personas en el Aula Grande**; se les ve antes de la alarma y salen al
+  sonar. El diseño permite circular a personas con movilidad reducida, sillas de ruedas,
+  adultos mayores o niños: sin escalones dentro del aula, giros amplios y circulaciones
+  despejadas.
 
 ---
 
@@ -84,8 +100,9 @@ El jugador inicia en el aula grande del **P4**, en `(32.5, 9, -33)`.
 | Patio como punto de encuentro | `PuntoEncuentro` en `(28, -3.05, 29)`; exterior y cerco en `Assets/ficct_v1.unity` |
 | Al menos 2 salidas, una de emergencia | Salida principal sur del pasillo de PB y salida de emergencia este junto a la biblioteca (x = 34, z ≈ -5.5) |
 | Colisiones coherentes y límites del escenario | Colliders del edificio/prefabs + `Assets/Scripts/LimiteEscenario.cs` |
-| ≥ 20 personas con NavMesh en distintos pisos | 32 personas (`Assets/Editor/ConstruirPersonas.cs`): PB 7, P1 6, P2 6, P3 7, P4 6 |
-| Actividad propia antes de la alarma | `PersonaEvacuando` en estado `Paseando` con rutas de patrulla por piso |
+| ≥ 20 personas con NavMesh en distintos pisos | 38 personas (`Assets/Editor/ConstruirPersonas.cs`): PB 7, P1 8, P2 8, P3 7, P4 8; 18 patrullan dentro de aulas |
+| Actividad propia antes de la alarma | `PersonaEvacuando` en estado `Paseando` con rutas de patrulla por piso y por aula |
+| Aulas accesibles y con muebles limitados | `Assets/Editor/ReorganizarAulas.cs`: 8 mesas/sillas por aula, 10 sillas en el Aula Grande, pasillos libres ≥ 1.65 m |
 | Alarma → evacuación al punto de encuentro | `GestorEmergencia.IniciarEmergencia()` → `PersonaEvacuando.Evacuar()` |
 | Velocidades y rutas variadas | Velocidades 1.0–2.45 m/s, esperas y rutas A/B por piso |
 | Al menos una persona desorientada | `Desorientada_P2` (camina en círculos hasta que se la guía con `E`) |
@@ -137,8 +154,11 @@ completa. Resultado: **26/26 comprobaciones OK** (`PRUEBA_AUTOMATICA PASS`):
 - cierre de puerta y pantalla de resultados con título de éxito;
 - daño de humo de pie mayor que agachado.
 
-Además se verificó por script que las **32/32 personas** tienen ruta completa al punto de
-encuentro, con cobertura NavMesh en PB…P4 y ruta a la salida de emergencia este.
+Además se verificó por script que las **38/38 personas** tienen ruta completa al punto de
+encuentro, con cobertura NavMesh en PB…P4 y ruta a la salida de emergencia este. También
+se validaron las **30 aulas** (28 aulas comunes + los dos salones del Aula Grande):
+muestreo NavMesh, ruta desde el pasillo y ancho libre mínimo de **1.65 m**, con **0 aulas
+por encima de 10 muebles**.
 
 ---
 
