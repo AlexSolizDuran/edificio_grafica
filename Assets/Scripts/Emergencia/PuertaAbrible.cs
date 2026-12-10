@@ -8,6 +8,7 @@ public class PuertaAbrible : MonoBehaviour, IInteractuable
 {
     [SerializeField] float anguloAbierta = -95f;
     [SerializeField] float velocidadRotacion = 160f;
+    [SerializeField] bool abiertaAlInicio;
 
     [Header("Misión: puerta de salida")]
     [SerializeField] bool esPuertaPrincipal;
@@ -24,6 +25,16 @@ public class PuertaAbrible : MonoBehaviour, IInteractuable
         // Respeta la orientacion con la que se coloco el pivot (ej. -90 en
         // la variante con puerta al sur); el giro se suma a ese yaw inicial.
         rotacionInicialY = transform.localEulerAngles.y;
+
+        // Las puertas del edificio arrancan abiertas para no estorbar la
+        // evacuacion; el jugador puede cerrarlas con E.
+        if (abiertaAlInicio)
+        {
+            EstaAbierta = true;
+            anguloActual = anguloAbierta;
+            anguloObjetivo = anguloAbierta;
+            transform.localRotation = Quaternion.Euler(0f, rotacionInicialY + anguloActual, 0f);
+        }
     }
 
     void Update()
