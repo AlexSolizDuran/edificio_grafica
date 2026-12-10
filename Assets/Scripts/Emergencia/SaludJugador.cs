@@ -2,6 +2,7 @@ using System;
 using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.SceneManagement;
+using TMPro;
 using UnityEngine.UI;
 
 // La vida del jugador. El fuego lo prende (pierde vida poco a poco, pantalla
@@ -23,6 +24,7 @@ public class SaludJugador : MonoBehaviour
     [Header("Referencias")]
     [SerializeField] ControladorPrimeraPersona controlador;
     [SerializeField] Slider barraVida;
+    [SerializeField] TMP_Text textoVida;
     [SerializeField] Image pantallaRoja;
     [SerializeField] ParticleSystem llamasEnVista;
     [SerializeField] AudioSource sonidoQuemadura;
@@ -50,6 +52,12 @@ public class SaludJugador : MonoBehaviour
             controlador = GetComponent<ControladorPrimeraPersona>();
         if (humoAmbiente == null)
             humoAmbiente = FindObjectOfType<HumoAmbiente>();
+        if (textoVida == null)
+        {
+            var t = GameObject.Find("TextoVida");
+            if (t != null) textoVida = t.GetComponent<TMP_Text>();
+        }
+        ActualizarTextoVida();
     }
 
     public void Prender()
@@ -102,6 +110,12 @@ public class SaludJugador : MonoBehaviour
         AplicarDano(dano * Time.deltaTime);
     }
 
+    void ActualizarTextoVida()
+    {
+        if (textoVida != null)
+            textoVida.text = Mathf.Clamp(Mathf.CeilToInt(vida), 0, Mathf.CeilToInt(vidaMaxima)).ToString();
+    }
+
     void AplicarDano(float dano)
     {
         if (derrotado)
@@ -110,6 +124,7 @@ public class SaludJugador : MonoBehaviour
         vida -= dano;
         if (barraVida != null)
             barraVida.value = vida;
+        ActualizarTextoVida();
         if (vida <= 0f)
             Perder();
     }
@@ -148,6 +163,7 @@ public class SaludJugador : MonoBehaviour
     {
         derrotado = true;
         vida = 0f;
+        ActualizarTextoVida();
         if (barraVida != null)
             barraVida.value = 0f;
         if (controlador != null)
