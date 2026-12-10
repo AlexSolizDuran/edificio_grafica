@@ -7,6 +7,7 @@ using UnityEngine.UI;
 public class ExtintorJugador : MonoBehaviour
 {
     [Header("Referencias")]
+    [SerializeField] Material materialChorro;
     [SerializeField] Transform camara;
     [SerializeField] Transform soporte;
     [SerializeField] Slider barraCapacidad;
@@ -137,6 +138,12 @@ public class ExtintorJugador : MonoBehaviour
         shape.shapeType = ParticleSystemShapeType.Cone;
         shape.angle = 13f;
         shape.radius = 0.04f;
+
+        // Material propio (partículas Unlit): sin él el renderer usa el
+        // material por defecto, que en URP se ve morado/magenta.
+        var renderer = chorro.GetComponent<ParticleSystemRenderer>();
+        if (renderer != null && materialChorro != null)
+            renderer.material = materialChorro;
 
         chorro.Stop();
     }
