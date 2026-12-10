@@ -30,10 +30,10 @@ public static class ConstruirWindows
             .ToArray();
 
         // La escena del simulacro debe ser la primera.
-        if (escenas.Length == 0 || escenas[0] != "Assets/ficct_v1.unity")
+        if (escenas.Length == 0 || escenas[0] != "Assets/Scenes/ficct_v1.unity")
         {
-            escenas = new[] { "Assets/ficct_v1.unity" }
-                .Concat(escenas.Where(e => e != "Assets/ficct_v1.unity"))
+            escenas = new[] { "Assets/Scenes/ficct_v1.unity" }
+                .Concat(escenas.Where(e => e != "Assets/Scenes/ficct_v1.unity"))
                 .ToArray();
         }
 

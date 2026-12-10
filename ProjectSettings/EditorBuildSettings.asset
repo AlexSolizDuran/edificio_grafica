@@ -6,16 +6,7 @@ EditorBuildSettings:
   serializedVersion: 2
   m_Scenes:
   - enabled: 1
-    path: Assets/ficct_v1.unity
+    path: Assets/Scenes/ficct_v1.unity
     guid: 3f97b5f2398c664938ffb3159577e728
-  - enabled: 1
-    path: Assets/Scenes/Escenario_Recuperado.unity
-    guid: 31854d657d5eb92e6992005f5a68f3f1
-  - enabled: 1
-    path: Assets/Scenes/Escenario.unity
-    guid: 1fe98b71a1ef40b08ab8a494b3721df1
-  - enabled: 1
-    path: Assets/Scenes/SampleScene.unity
-    guid: 99c9720ab356a0642a771bea13969a05
   m_configObjects:
     com.unity.input.settings.actions: {fileID: -944628639613478452, guid: 052faaac586de48259a63d0c4782560b, type: 3}

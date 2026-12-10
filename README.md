@@ -5,7 +5,7 @@ edificio de la FICCT cuando suena la alarma: debe evacuar, ayudar a las personas
 cumplir una misión extra y llegar al punto de encuentro del patio antes de que el fuego y
 el humo se lo impidan.
 
-- **Escena del juego:** `Assets/ficct_v1.unity`
+- **Escena del juego:** `Assets/Scenes/ficct_v1.unity`
 - **Ejecutable Windows:** `Builds/Windows/SimulacroFICCT.exe`
 - **Motor:** Unity 6 (6000.4.9f1), URP, Input System, AI Navigation.
 
@@ -53,11 +53,11 @@ Abrir `Builds/Windows/SimulacroFICCT.exe`. No requiere Unity.
 
 ### Desde Unity
 1. Abrir el proyecto con Unity **6000.4.9f1**.
-2. Abrir `Assets/ficct_v1.unity`.
+2. Abrir `Assets/Scenes/ficct_v1.unity`.
 3. Pulsar **Play**.
 
 > `Assets/ficct.unity` es la escena/base original del usuario y **no** se modifica. La
-> escena de entrega es `Assets/ficct_v1.unity`.
+> escena de entrega es `Assets/Scenes/ficct_v1.unity`.
 
 ---
 
@@ -98,14 +98,14 @@ interior del aula.
 
 | Requerimiento del enunciado | Dónde está |
 |---|---|
-| Edificio de 4 pisos + planta baja, aulas y laboratorio | `Assets/ficct_v1.unity` (raíces `PLANTA_BAJA`, `PISO1`…`PISO4`; laboratorio de cómputo en P4) |
-| Escalera transitable | `Escalera` / `Escalera (1)` + `Descansos_Escalera` + rampas de navegación y `NavMeshLink` (`Assets/Editor/RepararEscaleras.cs`) |
-| Patio como punto de encuentro | `PuntoEncuentro` en `(28, -3.05, 29)`; exterior y cerco en `Assets/ficct_v1.unity` |
+| Edificio de 4 pisos + planta baja, aulas y laboratorio | `Assets/Scenes/ficct_v1.unity` (raíces `PLANTA_BAJA`, `PISO1`…`PISO4`; laboratorio de cómputo en P4) |
+| Escalera transitable | `Escalera` / `Escalera (1)` + `Descansos_Escalera` + rampas de navegación y `NavMeshLink` |
+| Patio como punto de encuentro | `PuntoEncuentro` en `(28, -3.05, 29)`; exterior y cerco en `Assets/Scenes/ficct_v1.unity` |
 | Al menos 2 salidas, una de emergencia | Salida principal sur del pasillo de PB y salida de emergencia este junto a la biblioteca (x = 34, z ≈ -5.5) |
 | Colisiones coherentes y límites del escenario | Colliders del edificio/prefabs + `Assets/Scripts/LimiteEscenario.cs` |
-| ≥ 20 personas con NavMesh en distintos pisos | 38 personas (`Assets/Editor/ConstruirPersonas.cs`): PB 7, P1 8, P2 8, P3 7, P4 8; 18 patrullan dentro de aulas |
+| ≥ 20 personas con NavMesh en distintos pisos | 38 personas: PB 7, P1 8, P2 8, P3 7, P4 8; 19 patrullan dentro de aulas |
 | Actividad propia antes de la alarma | `PersonaEvacuando` en estado `Paseando` con rutas de patrulla por piso y por aula |
-| Aulas accesibles y con muebles limitados | `Assets/Editor/ReorganizarAulas.cs`: 8 mesas/sillas por aula, 10 sillas en el Aula Grande, pasillos libres ≥ 1.65 m |
+| Aulas accesibles y con muebles limitados | 8 mesas/sillas por aula, 10 sillas en el Aula Grande, pasillos libres ≥ 1.65 m |
 | Alarma → evacuación al punto de encuentro | `GestorEmergencia.IniciarEmergencia()` → `PersonaEvacuando.Evacuar()` |
 | Velocidades y rutas variadas | Velocidades 1.0–2.45 m/s, esperas y rutas A/B por piso |
 | Al menos una persona desorientada | `Desorientada_P2` (camina en círculos hasta que se la guía con `E`) |
@@ -146,7 +146,8 @@ interior del aula.
 
 ### Prueba automática realizada
 
-Se ejecutó una prueba en **Play Mode** que acelera la emergencia y valida la cadena
+Se ejecutó una prueba en **Play Mode** (arnés temporal de pruebas, retirado al limpiar
+el proyecto) que acelera la emergencia y valida la cadena
 completa. Resultado: **26/26 comprobaciones OK** (`PRUEBA_AUTOMATICA PASS`):
 
 - alarma y propagación de los 7 fuegos;
