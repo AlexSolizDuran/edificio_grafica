@@ -6,6 +6,9 @@ EditorBuildSettings:
   serializedVersion: 2
   m_Scenes:
   - enabled: 1
+    path: Assets/ficct_v1.unity
+    guid: 3f97b5f2398c664938ffb3159577e728
+  - enabled: 1
     path: Assets/Scenes/Escenario_Recuperado.unity
     guid: 31854d657d5eb92e6992005f5a68f3f1
   - enabled: 1

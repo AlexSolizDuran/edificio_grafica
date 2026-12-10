@@ -67,7 +67,7 @@ public class GestorMisiones : MonoBehaviour
 
         textoObjetivos.text =
             $"Rescata personas heridas: {Rescatadas}/{totalRescatables}\n" +
-            $"Cierra la puerta de salida: {(PuertaSalidaCerrada ? "Si" : "No")}\n" +
+            $"Cierra la puerta del aula incendiada: {(PuertaSalidaCerrada ? "Si" : "No")}\n" +
             $"Personas a salvo en el patio: {PersonasSalvadas}";
     }
 }

@@ -29,6 +29,8 @@ public class GestorEmergencia : MonoBehaviour
     [SerializeField] GameObject rutaBloqueada;
     [SerializeField] UnityEvent alAvisarBloqueo;
     [SerializeField] UnityEvent alBloquearRuta;
+    [Tooltip("Margen para que el NavMeshObstacle termine de recortar la malla antes de recalcular rutas.")]
+    [SerializeField] float esperaCarve = 0.6f;
 
     [Header("Propagación del fuego")]
     [SerializeField] EntradaPropagacionFuego[] propagacion;
@@ -36,6 +38,8 @@ public class GestorEmergencia : MonoBehaviour
     public bool EmergenciaActiva { get; private set; }
     public float MomentoAlarma { get; private set; } = -1f;
     public float TiempoDesdeAlarma => EmergenciaActiva ? Time.time - MomentoAlarma : 0f;
+    public GameObject RutaBloqueada => rutaBloqueada;
+    public bool RutaBloqueadaActiva => rutaBloqueada != null && rutaBloqueada.activeSelf;
 
     void Awake()
     {
@@ -93,10 +97,10 @@ public class GestorEmergencia : MonoBehaviour
         if (resta > 0f)
             yield return new WaitForSeconds(resta);
 
-        ActivarBloqueo();
+        yield return ActivarBloqueo();
     }
 
-    void ActivarBloqueo()
+    IEnumerator ActivarBloqueo()
     {
         if (rutaBloqueada != null)
         {
@@ -105,6 +109,11 @@ public class GestorEmergencia : MonoBehaviour
             if (obstaculo != null)
                 obstaculo.enabled = true;
         }
+
+        // El recorte de la malla de navegación tarda unos frames; si se
+        // recalcula la ruta de inmediato, la gente seguiría yendo por el atajo.
+        if (esperaCarve > 0f)
+            yield return new WaitForSeconds(esperaCarve);
 
         alBloquearRuta.Invoke();
 

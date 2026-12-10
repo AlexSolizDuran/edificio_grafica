@@ -15,8 +15,10 @@ public class SaludJugador : MonoBehaviour
     [SerializeField] float segundosEnLlamas = 2f;
 
     [Header("Daño por humo")]
-    [SerializeField] float danoHumoDePie = 6f;
-    [SerializeField] float danoHumoAgachado = 2f;
+    [SerializeField] float danoHumoDePie = 3.5f;
+    [SerializeField] float danoHumoAgachado = 0.5f;
+    [Tooltip("El humo solo daña dentro del edificio; en el patio ya se está a salvo.")]
+    [SerializeField] Bounds zonaHumo = new Bounds(new Vector3(27f, 4.5f, -6.25f), new Vector3(15f, 16f, 57f));
 
     [Header("Referencias")]
     [SerializeField] ControladorPrimeraPersona controlador;
@@ -84,6 +86,10 @@ public class SaludJugador : MonoBehaviour
     {
         var gestor = GestorEmergencia.Instancia;
         if (gestor == null || !gestor.EmergenciaActiva || humoAmbiente == null)
+            return;
+
+        // Una vez fuera del edificio el aire está limpio.
+        if (!zonaHumo.Contains(transform.position))
             return;
 
         float maxima = Mathf.Max(0.0001f, humoAmbiente.DensidadMaxima);

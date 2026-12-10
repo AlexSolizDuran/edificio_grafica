@@ -65,6 +65,14 @@ public class PuertaAbrible : MonoBehaviour, IInteractuable
     // --- IInteractuable ---
 
     public bool PuedeInteractuar() => true;
-    public string TextoPrompt => EstaAbierta ? "E: Cerrar puerta" : "E: Abrir puerta";
+    public string TextoPrompt
+    {
+        get
+        {
+            if (esPuertaPrincipal)
+                return EstaAbierta ? "E: Cerrar puerta (contiene el humo)" : "E: Abrir puerta";
+            return EstaAbierta ? "E: Cerrar puerta" : "E: Abrir puerta";
+        }
+    }
     public void Interactuar() => AlternarPuerta();
 }

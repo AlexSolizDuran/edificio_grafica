@@ -17,23 +17,33 @@ public class LucesAlarma : MonoBehaviour
 
     void Awake()
     {
-        foreach (Light luz in luces)
+        // Al empezar: luces normales encendidas, balizas y luces de
+        // emergencia apagadas hasta que suene la alarma.
+        if (luces != null)
         {
-            luz.enabled = false;
+            foreach (Light luz in luces)
+                if (luz != null) luz.enabled = false;
+        }
+        if (lucesEmergencia != null)
+        {
+            foreach (Light luz in lucesEmergencia)
+                if (luz != null) luz.enabled = false;
         }
     }
 
     public void Activar()
     {
         activas = true;
-        sol.intensity = intendidadSolEmergencia;
+        if (sol != null)
+            sol.intensity = intendidadSolEmergencia;
 
         RenderSettings.ambientIntensity = intensidadCieloEmergencia;
         DynamicGI.UpdateEnvironment();
 
-        foreach (Light luz in luces)
+        if (luces != null)
         {
-            luz.enabled = true;
+            foreach (Light luz in luces)
+                if (luz != null) luz.enabled = true;
         }
 
         // Se cortan las luces normales y quedan solo las de emergencia.
@@ -61,9 +71,12 @@ public class LucesAlarma : MonoBehaviour
         }
 
         float latido = Mathf.PingPong(Time.time * velocidad, 1f);
+        if (luces == null)
+            return;
         foreach (Light luz in luces)
         {
-            luz.intensity = latido * intensidadMaxima;
+            if (luz != null)
+                luz.intensity = latido * intensidadMaxima;
         }
     }
 }

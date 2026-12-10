@@ -4,8 +4,8 @@ public class HumoAmbiente : MonoBehaviour
 {
 
     [SerializeField] Color colorHumo = new Color(0.35f, 0.35f, 0.35f);
-    [SerializeField] float densidadMaxima = 0.06f;
-    [SerializeField] float segundosHastaMaximo = 30;
+    [SerializeField] float densidadMaxima = 0.055f;
+    [SerializeField] float segundosHastaMaximo = 55f;
 
     bool activo;
     float factorVelocidad = 1f;

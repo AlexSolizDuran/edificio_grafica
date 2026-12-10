@@ -91,7 +91,7 @@ public class GestorResultados : MonoBehaviour
         bool puertaCerrada = misiones != null && misiones.PuertaSalidaCerrada;
         bool vivo = salud == null || salud.EstaVivo;
 
-        bool exito = llegoAlPatio && vivo && puertaCerrada && rescatadas >= 3;
+        bool exito = llegoAlPatio && vivo && rescatadas >= 3;
 
         if (textoTitulo != null)
             textoTitulo.text = exito ? "¡SIMULACRO EXITOSO!" : "SIMULACRO FALLIDO";
@@ -114,8 +114,8 @@ public class GestorResultados : MonoBehaviour
             if (!vivo) detalle += "El jugador murió.\n";
             if (!llegoAlPatio && vivo) detalle += "No llegaste al punto de encuentro.\n";
             if (rescatadas < 3) detalle += $"Faltan rescates: {3 - rescatadas}.\n";
-            if (!puertaCerrada) detalle += "No cerraste la puerta de salida.\n";
-            if (exito) detalle = "Evacuación completa. Punto de encuentro alcanzado.";
+            if (exito && !puertaCerrada) detalle = "Evacuación completa. Misión extra pendiente: cierra la puerta del aula incendiada.";
+            else if (exito) detalle = "Evacuación completa. Punto de encuentro alcanzado.";
             textoDetalle.text = detalle;
         }
 
