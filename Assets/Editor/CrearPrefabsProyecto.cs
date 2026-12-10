@@ -9,7 +9,7 @@ using UnityEngine.ProBuilder;
 // o en batch: -executeMethod CrearPrefabsProyecto.CrearTodo
 //
 // Origenes (importante):
-//  - Aula: esquina noroeste a ras de piso. Este = +X, Sur = +Z. Mide 5 x 10 m.
+//  - Aula: esquina noroeste a ras de piso. Este = +X, Sur = +Z. Mide 5 x 9 m.
 //    La puerta va metida 0,8 m dentro del aula respecto a la pared este,
 //    en un nicho con jambas laterales que cierran el hueco.
 //  - Puerta_Aula: pivot = bisagra a ras de piso y pegada al lado de la pared
@@ -312,7 +312,7 @@ public static class CrearPrefabsProyecto
         Guardar(raiz, "Escalera");
     }
 
-    // Aula 5 x 10 x 3 m armada desde cero con cubos (sin prefabs de 6 m).
+    // Aula 5 x 9 x 3 m armada desde cero con cubos (sin prefabs de 6 m).
     // Puerta en la pared este, cerca de la esquina noreste, pero METIDA
     // 0,8 m dentro del aula: la hoja queda en x = 5 - 0,8 = 4,2 y un nicho
     // con jambas laterales conecta ese plano con el hueco de la pared.
@@ -322,7 +322,7 @@ public static class CrearPrefabsProyecto
         var raiz = Nodo(null, "Aula", Vector3.zero, Vector3.zero, capaEscenario);
 
         const float ancho = 5f;        // X (oeste -> este)
-        const float largo = 10f;       // Z (norte -> sur)
+        const float largo = 9f;        // Z (norte -> sur)
         const float alto = 3f;
         const float espesor = 0.2f;
         const float puertaZ0 = 2.5f;   // hueco en la pared este: z 2,5..3,5
@@ -334,7 +334,7 @@ public static class CrearPrefabsProyecto
         Material matPiso = matPisoExistente;
         Material matPared = matParedExistente;
 
-        // Piso: una sola losa de 5 x 10 m.
+        // Piso: una sola losa de 5 x 9 m.
         Cubo(raiz.transform, "Piso", new Vector3(ancho * 0.5f, -0.1f, largo * 0.5f),
             new Vector3(ancho, 0.2f, largo), matPiso);
 
@@ -383,9 +383,9 @@ public static class CrearPrefabsProyecto
         var raiz = Nodo(null, "Laboratorio", Vector3.zero, Vector3.zero, capaEscenario);
         Instanciar(DirPrefabs + "/Aula.prefab", raiz.transform, "Aula", Vector3.zero, 0f);
 
-        // Aula de 5 x 10 m: mesas en los cuartos del largo (z=2,5 y 7,5),
+        // Aula de 5 x 9 m: mesas en los cuartos del largo (z=2,25 y 6,75),
         // centradas al oeste; quedan lejos del nicho de la puerta (x>=4,2).
-        foreach (var z in new[] { 2.5f, 7.5f })
+        foreach (var z in new[] { 2.25f, 6.75f })
         {
             Instanciar(DirPrefabs + "/Mesa_Laboratorio.prefab", raiz.transform, "Mesa_Laboratorio", new Vector3(1.8f, 0f, z), 90f);
             Instanciar(DirPrefabs + "/Computadora.prefab", raiz.transform, "Computadora", new Vector3(1.8f, 0.94f, z - 0.3f), 90f);
